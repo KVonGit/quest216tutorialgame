@@ -1,0 +1,150 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>5.3: Counting moves</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<BODY>
+<H2>
+5.3: Counting Moves
+</H2>
+<HR>
+Counting moves is essentially similar to counting a player's score, we simply set up a 'collectable', and either set its display string so that it is shown in the 'items' window, or alternatively arrange for it to be shown in response to a command, as we did with 'score' in the previous part. I don't think I need to cover how to make it so that the collectables are shown in the item box again, we'll press right along and assume we are going for the second option, displaying the moves in response to a command.<P>
+Here's the game block, with a 'moves' collectable added: <P><PRE>   
+define game &lt;The Ring>
+   asl-version &lt;210>
+   game version &lt;0.0 alpha>
+   game author &lt;Al Bampton>
+   game copyright &lt;© Da MaDbRiT 2000>
+   game info &lt;A Quest ASL Tutorial>
+   start &lt;storeroom>
+   items &lt;wire cutters;bouquet>
+   startitems &lt;bouquet>
+
+'- - Code modified starts here - -
+   collectables &lt;score p=0 []; moves n=0 []>
+'- - Code modified ends here - - 
+
+   command &lt;score> msg &lt;|n( You have now scored ~score~ out of 25. )>
+end define
+</PRE><P>
+Quest uses its usual semi colon as a separator between the collectables, this should look sort of familiar by now! I have specified the <I>type</I> of the moves collectable as 'n', this means a number, that can be either positive or negative, whereas 'p' means a 'positive only' number. This isn't actually necessary here of course but leads me to explain that there is also the option to specify a percentage value (using '%') and that we may also set minimum and/or maximum values if we require them. The Quest Manual lists the full range of possiblities.<P>
+For displaying the number of moves, we can either add another user command, or extend the existing 'score' command. I like the latter option and so we'll change that code like so... <P><PRE>   
+define game &lt;The Ring>
+   asl-version &lt;210>
+   game version &lt;0.0 alpha>
+   game author &lt;Al Bampton>
+   game copyright &lt;© Da MaDbRiT 2000>
+   game info &lt;A Quest ASL Tutorial>
+   start &lt;storeroom>
+   items &lt;wire cutters;bouquet>
+   startitems &lt;bouquet>
+   collectables &lt;score p=0 []; moves n=0 []>
+
+'- - Code modified starts here - -
+   command &lt;score> msg &lt;|n( In ~moves~ moves, you __
+   have now scored ~score~ out of 25. )>
+'- - Code modified ends here - - 
+
+end define
+</PRE><P>
+Now the player uses 'score' to see just how long it's taken him to do so badly. Except that we have a slight problem, that 'moves' collectable is stuck on 0 because we haven't arranged for it to be incremented yet. A quick click back should suggest that the way to increment the 'moves' will be with a 'set' tag, specifically <CODE>set &lt;moves; +1></CODE>, but where does it go?<P>
+The answer is simple, Quest provides a way to run any ASL script we want either before or after a player's 'turn' is processed. Obviously if we pop our 'moves' incrementing <I>set</I> tag into a piece of code that is called after every turn, that will do exactly what we want. We need to add an <CODE>afterturn</CODE> tag to the game block. Like its partner <CODE>beforeturn</CODE> this tag must go in the game block, but these two are unusual in that they never have a &lt;<I>parameter list</I>> part, they can <B>only</B> be used to run ASL script. The resulting game block should look like so:-<P><PRE>   
+define game &lt;The Ring>
+   asl-version &lt;210>
+   game version &lt;0.0 alpha>
+   game author &lt;Al Bampton>
+   game copyright &lt;© Da MaDbRiT 2000>
+   game info &lt;A Quest ASL Tutorial>
+   start &lt;storeroom>
+   items &lt;wire cutters;bouquet>
+   startitems &lt;bouquet>
+   collectables &lt;score p=0 []; moves n=0 []>
+   command &lt;score> msg &lt;|n( In ~moves~ moves, you __
+   have now scored ~score~ out of 25. )>
+
+'- - Code modified starts here - -
+   afterturn set &lt;moves; +1>
+'- - Code modified ends here - - 
+
+end define
+</PRE><P>
+Run this in Quest, and you will see it works, but has a couple of flaws, first is that if the player types 'score' as soon as the game starts, he's told that in '1 moves....etc...' - that really ought to be 'move' and if you feel that a player <I>would</I> test his score at the first move in a game, you might like to use a conditional test to alter the text at that point. The second fault is a bit more serious, when a player moves and tests his score, moves are reported as (say) 5 moves. If he moves once and tests again, he's told he has made 7 moves. This happens because the 'moves' counter is being incremented after every turn, and processing the 'score' command itself is a valid turn.<P>
+Wherever we code a command that is an enquiry to the game status, we probably don't want it to count as a move. By dipping a tentative toe into some of Quest's more advanced features we can check the command being processed in the 'afterturn' script and only execute the 'set' tag when it is appropriate. The code looks like this:-<P><PRE>   
+define game &lt;The Ring>
+   asl-version &lt;210>
+   game version &lt;0.0 alpha>
+   game author &lt;Al Bampton>
+   game copyright &lt;© Da MaDbRiT 2000>
+   game info &lt;A Quest ASL Tutorial>
+   start &lt;storeroom>
+   items &lt;wire cutters;bouquet>
+   startitems &lt;bouquet>
+   collectables &lt;score p=0 []; moves n=0 []>
+   command &lt;score> {
+   msg &lt;|n( In ~moves~ moves, you __
+   have now scored ~score~ out of 25. )>
+   }
+
+'- - Code modified starts here - -
+   afterturn {
+      if not is &lt;#quest.command#;score> then {
+      set &lt;moves; +1>
+      }
+   }
+'- - Code modified ends here - - 
+
+end define
+</PRE><P>
+Load this code into Quest and use <B>score</B> immediately, repeat the <B>score</B> command before you move, then move around a little, use the command again... you should find this code works as we would hope.<P>
+The added code above makes use of yet another conditional test, this time it uses the NOT option to make its comparison. What it actually says is that if the last command the player typed was <B>not</B> our <I>score</I> command, then add one to the 'moves' collectable. You may deduce that the <code>#quest.command#</CODE> is an example of a variable type we've not met before, the <I>string variable</I>. I'll not explain these here, but we will return to them very shortly.<P> 
+
+<H2>A brief technical diversion</H2>
+You may remember that we began our foray into counting moves with the idea of displaying them in the items / Inventory window, which dictated that we <U>must</U> use a 'collectable' variable. As we've abandoned that, and are now showing the moves elapsed in the main game window on demand, we could use a regular numeric variable to keep track of them. It makes no real difference in the case of the moves counter, but this is how we would do it.<P>
+We would replace the moves 'collectable' with a 'moves' numeric variable, so first step would be to remove the 'moves' collectable from the <CODE>collectables &lt;list></CODE> entirely.
+All the <CODE>set &lt;moves;option></CODE> tags would need to be changed a little, the syntax for working with numeric variables being somewhat different, look at this code:-<PRE>
+   set &lt;moves;+1>
+   setvar &lt;moves;%moves% +1>
+</PRE>
+These are functionally identical. The first line adds one to the value of a collectable called 'moves', the second line adds one to the value of a numeric variable called 'moves'. (The second line should be read as 'evaluate the expression on the right of the semi-colon ('%moves% +1') and then assign the result to the variable on the left of the semi-colon ('moves')). The two are somewhat different in style but neither is difficult to understand.<P>
+Why the % symbols? - just as we need to use the tilde (~) to 'read the value' of a collectable, we need to use the percent (%) symbol to read the value of a numeric variable. That's why we would have to use the '%' in the tag and also where we have ~moves~ in our 'score' command's display message we would need %moves% instead.<P>
+Finally we would want to set the 'moves' variable up and have it start at zero. This needs to be done at the very start of the game (obviously), and as Quest provides a handy optional tag we can use to add script that does anything we want at the start of a game, the <CODE>startscript { ASL code here } </CODE> tag, that is the ideal place to put it. The actual code for the game block with startscript would look like this:-<P><PRE>
+define game &lt;The Ring>
+   asl-version &lt;210>
+   game version &lt;0.0 alpha>
+   game author &lt;Al Bampton>
+   game copyright &lt;© Da MaDbRiT 2000>
+   game info &lt;A Quest ASL Tutorial>
+   start &lt;storeroom>
+   items &lt;wire cutters;bouquet>
+   startitems &lt;bouquet>
+   collectables &lt;score p=0 []>
+   command &lt;score> {
+   msg &lt;|n( In %moves% moves, you __
+   have now scored ~score~ out of 25. )>
+   }
+   afterturn {
+      if not is &lt;#quest.command#;score> then {
+      setvar &lt;moves;%moves% +1>
+      }
+   }
+
+'- - Code added starts here - -
+   startscript setvar &lt;moves;0>
+'- - Code added ends here - -
+
+end define 
+</PRE>
+I've not bothered to show all the reworked 'set' becoming 'setvar' tags elsewhere in the code. Of note here is that the syntax for the setvar looks a bit different in the startscript. It isn't really different at all, read through the description of how this tag works above and you'll see that it still makes sense, evaluate the right side = 0, assign it to the left side (moves), so that sets moves = 0.<P>
+I don't suggest you amend your code to use the numeric variable unless you <U>really</U> want to, collectables work every bit as well, and are in fact more versatile as we'll see in the next section, <I>Fuses & Daemons</I><P>
+<CENTER>
+<A HREF="qtpg5-2.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+<A HREF="qtpg5-4.htm">
+   <IMG src=next.gif alt="Next Page" hspace=15 vspace=15 valign=top>
+</A>
+</CENTER>
+</BODY>
+</HTML>

@@ -1,0 +1,42 @@
+BODY { background: url(music.jpg); 
+font-family: times new roman; font-size: 12pt;
+text-align: justify; margin-left: 5%; margin-right: 5%;
+}
+
+A:hover {
+font-weight: bold; 
+}
+
+A:LINK { color: blue; font-size: 12pt; 
+font-family: times new roman; 
+}
+
+H1 {
+color: white; font-family: arial; font-size: 26pt; 
+font-weight: bold; text-align: center;
+background: blue;
+}
+
+H2 {
+color: red; font-family: arial; font-size: 14pt; 
+font-weight: normal; font-style: italic; text-align: center;
+}
+
+H3 {
+color: white; font-family: arial; font-size: 14pt; 
+text-align: left; background: blue;
+}
+
+PRE {
+color: blue; font-family: courier; font-size: 10pt;
+}
+
+CODE {
+color: blue; font-family: courier; font-size: 10pt;
+}
+
+.titles {
+color: red; font-family: arial; font-size: 14pt; 
+font-weight: bold; text-align: center;
+}
+

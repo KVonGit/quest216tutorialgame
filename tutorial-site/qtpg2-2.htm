@@ -1,0 +1,50 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>2.2: Adding Objects and Items</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<BODY>
+<H2>
+2.2: Adding Objects and Items
+</H2>
+<HR>
+</CENTER>
+One of the few things that is a little bit confusing in Quest is the difference between an Item and an object. This is a legacy from earlier versions and I won't bother you with the correct technical distinction between the two categories, firstly because Alex (Quest's creator) plans to combine them in future Quest releases anyway, and secondly, because the way I suggest you code in Quest means the <I>actual</I> distinction becomes somewhat academic.<P>
+For our purposes, Objects are things that exist within the game for the player to interact with.. a book, a chest of drawers, a bottle of wine - all are objects. If you remember that an Item is just an object that you need the player to be able to pick up at carry about at some point, then you'll not go wrong.<P>
+We are now going to add an <i>object</i> to our game. To be precise, a pair of wire cutters. Our player is going to need to be able to carry these around, so they also need to be defined as an <i>item</i>. That might sound tricky, but it's actually very simple to do.<P>
+Remember that in the previous section I mentioned the idea of 'nesting', i.e. defining one block of code inside another, and said we'd use it a lot later on? 'later on' is now!<P>
+Open the 'MYGAME.ASL' file in Notepad, locate the block that relates to the storeroom and modify it so that it appears like this:
+<P><PRE>
+define room &ltstoreroom>
+   look &ltThis room is small, dingy and __
+   stacked to the ceiling with piles __
+   and piles of dust covered files.>
+   prefix &lta>
+
+'- - Code added starts here - -
+   define object &ltwire cutters>
+      look &ltThey're very sturdy, with rubber covered handles>
+      prefix &lt;a pair of>
+   end define
+'- - Code added ends here - - 
+
+end define
+</PRE>
+Notice how the entire 'block' of code that defines the wire cutters is contained <i>(a.k.a. 'nested')</i> within the block that defines the storeroom. By defining the wire cutters inside the room - they appear <i>inside the room</i> in the game. Is that logical or what?
+<P>A further point, Quest lists objects in a room automatically, starting with 'There is', here that will give us a display of<P><I>there is <B>wire cutters</B> here.</I><P>To avoid that we can use a suitable prefix here, just as we have done in the <CODE>define room &lt;storeroom></CODE> block, the <CODE>prefix &lt;a pair of></CODE> causes the display to show<P>
+<I>there is a pair of <B>wire cutters</B> here.</I><P>
+Much nicer, in my opinion anyway.<P>
+Save the 'MYGAME.ASL' file from Notepad, and then open Quest and run it.. notice that the wire cutters are now visible in the storeroom and in the 'Quick Actions' box, the player can look at them, but not take them. Obviously this is ideal for a lot of objects in a game, where a simple description is all that's needed - or if they are too big to be taken - but we need our player to be able to take these cutters...  <P>
+Next up, we'll cover how to make 'taking' the cutters- or anything else - possible.<P> 
+<CENTER>
+<A HREF="qtpg2-1.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+<A HREF="qtpg2-3.htm">
+   <IMG src=next.gif alt="Next Page" hspace=15 vspace=15 valign=top>
+</A>
+</CENTER>
+</BODY>
+</HTML>

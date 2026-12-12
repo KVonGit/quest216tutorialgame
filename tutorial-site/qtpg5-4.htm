@@ -1,0 +1,149 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>5.4: Fuses & Daemons</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<BODY>
+<H2>
+5.4: Fuses & Daemons.
+</H2>
+<HR>
+'Fuses' and 'daemons' are basically just swish names for yet more values that are adjusted (traditionally decremented) turn by turn. The idea is that (say) a collectable called 'hunger' is set up and decremented as the game progresses. When a predetermined level is reached the player is told he's feeling hungry - if he doesn't eat in (say) 10 more turns he is told he's ravenous, another 10 and he dies, if he eats the counter is reset and starts again. These 'cyclic' types of counter are usually called 'daemons'. A 'fuse' is a counter down to a one off event, the obvious example is the timer running down on a bomb where the player has 20 moves to defuse it before it goes off<P>
+Coding daemons and fuses is just a matter of subtly varying the 'moves' code. Start the collectable (or numeric variable) high, decrement it and add a conditional test to the 'afterturn' code. Here's how to code a 'daemon' that makes Chloe storm off in a huff if you don't talk with her for more than ten moves. Very few explanations needed here, just the code changes because we've covered most of this previously! <P><PRE> 
+(game block changes)
+   collectables &lt;score p=0 []; moves n=0 [];huff-factor p=10 []>
+
+   afterturn {
+      if not is &lt;#quest.command#;score> then {
+      set &lt;moves; +1>
+      }
+
+'- - Code added starts here - -
+      if here &lt;chloe> then {	
+      set &lt;huff-factor; -1>
+         if has &lt;huff-factor;-1> then {
+         say &lt;|n|crHuh! if you're going to ignore me - I'm off.>
+         msg &lt;|nChloe turns on her heel and marches off...>
+         hidechar &lt;chloe> 	
+         }
+      }
+'- - Code added ends here - - 
+
+   }
+
+(chloe character block changes)
+
+    speak {
+
+'- - Code added starts here - -
+         set &lt;huff-factor;=10>
+'- - Code added ends here - - 
+ 
+        if got &lt;bouquet> then {
+            if here &lt;vending machine> then {
+and so on.........
+
+    give <bouquet> {
+
+'- - Code added starts here - -
+      set &lt;huff-factor;=10>
+'- - Code added ends here - - 
+
+      say &lt;|crFlowers for me? How sweet! Thank you.|cb>
+and so on....
+</PRE><P>
+A few <I>tiny</I> new things here, In the 'afterturn' script we have a conditional test that is being applied to a collectable <CODE>if has &lt;huff-factor;-1></CODE>. Previously we've tested for objects or characters being <I>here</I> (in the room) or <I>got</I> (held by the player). Here we are working with a collectable, so we need to test it's value. The key word to do this is 'has', we need a collectable, and a value to compare it to. Here the collectable is 'huff-factor' and the value is -1. Note that -1 means <I>less than one</I> not negative 1 when used here!<P>
+Had we had used a numeric variable for 'huff-factor', the test would be <CODE>if is &lt;%huff-factor%;0> then { etc... </CODE>. We use <CODE>has</CODE> for collectables and <CODE>is </CODE>for numeric variables. That test equates to testing if the value of the huff-factor variable is equal to 0. One of the reasons I suggest the use of collectables in preference to numeric variables for this sort of thing is that we cannot specify a test for 'less than' or 'greater than' only for equality or lack of it with numeric variables. This can be a problem as we will see later in this section.<P>(Look in the ASL reference under 'if' to see a list of all the possible test criteria for collectables etc.)<P>
+Back to the code in hand, The test returns true if the value of 'huff-factor' falls below 1. The only other new feature is the <CODE>hidechar &lt;name of character></CODE> tag. We've used hideobject before, that caused objects to disappear so I think what this tag does is self evident.<P>Make the changes, load this file into Quest and potter backwards and forwards between platform and Ticket Office to see the daemon in action.<P>
+A quick point here.. really easy stuff. If we wanted Chloe's disappearance to signify 'game over' then we just need to add the keyword <CODE>playerlose</CODE> in the appropriate place.. this will trigger display of the <CODE>define text &lt;lose></CODE> code block - and end the game. To indicate a win the keyword is of course <CODE>playerwin</CODE>.<P>
+Let's add that lose game option right now, here are the changes, (just the immediate section of code shown here):-<P><PRE>
+   afterturn {
+      if not is &lt;#quest.command#;score> then {
+      set &lt;moves; +1>
+      }
+      if here &lt;chloe> then {	
+      set &lt;huff-factor; -1>
+         if has &lt;huff-factor;-1> then {
+         say &lt;|n|crHuh! if you're going to ignore me - I'm off.>
+         msg &lt;|nChloe turns on her heel and marches off...>
+         hidechar &lt;chloe>
+ 	
+'- - Code added starts here - -
+         playerlose
+'- - Code added ends here - - 
+
+         }
+      }
+
+'- - Code amended starts here - -
+define text &ltlose>
+You've lost Chloe, so you've lost this game!
+end define
+'- - Code amended ends here - - 
+
+</PRE>
+Try running that code in Quest. Personally I feel we ought to hint to the player that Chloe is getting bored, rather than just have her storm off without warning. We will add a warning stage now, let's say that we'll issue it when the daemon hits 3, the code looks like so:<PRE>
+   afterturn {
+      if not is &lt;#quest.command#;score> then {
+      set &lt;moves; +1>
+      }
+      if here &lt;chloe> then {	
+      set &lt;huff-factor; -1>
+         if has &lt;huff-factor;-1> then {
+         say &lt;|n|crHuh! if you're going to ignore me - I'm off.>
+         msg &lt;|nChloe turns on her heel and marches off...>
+         hidechar &lt;chloe>
+         playerlose
+         }
+
+'- - Code added starts here - -
+         if has &lt;huff-factor;=3> then {
+         msg &lt;|nChloe seems very bored.>
+         }
+'- - Code added ends here - - 
+
+      }
+
+</PRE>
+Now when the daemon hits 3, we'll have our player told Chloe looks bored.. if he ignores that, three moves later she'll storm off. Those conditional tests turn up everywhere don't they?<P>
+Now if we want that 'Chloe seems bored' to be repeated up to the point where she leaves, all we need do is change that second test criteria to <CODE>if has &lt;huff-factor;-4></CODE>, that means 'less than four'.. so this will be true at 3, 2, 1 and so on meaning the message will be printed each time. Had we used a numeric variable here, we could <U>not</U> have done this without a whole string of tests equal to 3, equal to 2 and so on. This is why I consider using the collectable to be a better option.<P>
+Oh yes.. that second test is also true when the daemon hits zero and triggers the 'end game' - that means that 'Chloe seems very bored' message will still be output, even though she's apparently gone and the game has ended! We can prevent that by adding another condition to the second test, this is getting into advanced territory, but once how this works is grasped, there's virtually no limit to how complex a set of conditions we can deal with. Here's the code.<P><PRE>
+   afterturn {
+      if not is &lt;#quest.command#;score> then {
+      set &lt;moves; +1>
+      }
+      if here &lt;chloe> then {	
+      set &lt;huff-factor; -1>
+         if has &lt;huff-factor;-1> then {
+         say &lt;|n|crHuh! if you're going to ignore me - I'm off.>
+         msg &lt;|nChloe turns on her heel and marches off...>
+         hidechar &lt;chloe>
+         playerlose
+         }
+
+'- - Code amended starts here - -
+         if has &lt;huff-factor;-4> and has &lt;huff-factor;+0> then {
+         msg &lt;|nChloe seems very bored.>
+         }
+'- - Code amended ends here - - 
+
+      }
+
+</PRE>
+What this means is that we now have <B>two</B> conditions, if both conditions are individually 'true' then the overall test is 'true'.. that is the significance of the <B>and</B> word here, both conditions 1 <B>and</B> 2 must be true for the whole test to return true. So here, with huff-factor at (say) 2, the first condition (less than 4) is true, the second (greater than 0) is also true, we get the message, When the 'huff-factor' hits 0, (which triggers the 'end game' message remember) the second part here (greater than 0) is <B>false</B>, so there is no output.<P>
+We don't have to have both conditions referring to the same thing, it's quite possible to combine a test for the value of a collectable and the location of a character, e.g. to have a test the player has suffient money (a collectable) <B>and</B> the Ice Cream Vendor is here, the whole serving to test if he can buy an ice-cream.<P>
+Alternatively we can set a two condition test which returns 'true' if either condition is true, the keyword is <B>or</B>, either condition 1 <B>or</B> 2 must be true for the whole test to return true. An example might be testing if the player has a knife or a sword, having either would allow him to cut a rope.<P>
+Don't worry if the above seems a little mystifying at first, as I said, this is perilously close to advanced coding, as with most things in writing code you can usually find an alternative way to do things.<P>
+We've got to the stage where we can do some pretty neat things in Quest now. In the next subsection of this 'Introduction to Quest', we'll look at having our character address the player by name, and add a few flashy frills.<P>
+<CENTER>
+<A HREF="qtpg5-3.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+<A HREF="qtpg5-5.htm">
+   <IMG src=next.gif alt="Next Page" hspace=15 vspace=15 valign=top>
+</A>
+</CENTER>
+</BODY>
+</HTML>

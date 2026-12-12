@@ -1,0 +1,80 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>1.3: Customising TUTORIAL.ASL</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<BODY>
+<H2>
+1.3: Customising TUTORIAL.ASL
+</H2>
+<HR>
+Having loaded 'TUTORIAL.ASL' into a text editor, it's now time to start turning it into a playable game. Before we begin the 'meaty stuff', it would be a good idea to make some very basic changes in the define game block. First change then (courage now!), move to the line that reads;
+<P><PRE>
+define game &ltEnter name of game here...>
+</PRE><P>
+Change it to read;</FONT>
+<P><PRE>
+define game &ltThe Ring>
+</PRE><P>
+(It's not obligatory to follow my suggestion, you may call your game whatever you wish!). The next line ;
+<P><PRE>
+   asl-version &lt210>
+</PRE><P>
+is a note to Quest to tell it the earliest generation of the game engine this game needs, here it's set to 210, which means Quest 2.10 or later. We can ignore the implications of this for now. The next four 'tags' are for your use in describing the game to our players, 
+<P><PRE>
+   game version &lt1.0>
+   game author &ltEnter your name here...>
+   game copyright &lt© 2000>
+   game info &ltgame info here>
+</PRE><P>
+Game version:- well; games like most other computer programs, tend to be continually developed over time, this is provided so that we may number the ever improving versions of our game as we release them.<P>
+Game Author.... I don't really have to tell you what goes here do I? Mine now says 'Al Bampton'..<P>
+Game copyright:- Here we enter whatever we feel is appropriate as a copyright message.. Mine now says &copyDa MaDbRit 2000.<P>
+Game Info: maybe not so obvious, just a very brief resume of what the game is about, or it's objective... Mine says 'A Quest tutorial'<P>
+Those are the basic changes, amounting to little more than personalising the template. With the next line we make a start on writing a game!
+<P><PRE>
+   start &ltstart room here>
+</PRE><P>
+When a game starts, our player has to be in one of its rooms. This tag tells Quest where we want the player to begin. Although we haven't defined a room named 'storeroom' yet, we are going to - so this needs to become; 
+<P><PRE>
+   start &ltstoreroom>
+</PRE><P>
+The next three lines are 'commented out' - we'll come to those later.. and so we have reached the end of the game definition block, and this is indicated by;</FONT><P><PRE>
+end define
+</PRE><P>
+Now we need that storeroom we've set as our starting room, so we must change the line that reads; 
+<P><PRE>
+define room &ltEnter room name here...>
+</PRE><P>
+to read;
+</FONT><P><PRE>
+define room &ltstoreroom>
+</PRE><P>
+Obviously we want our player to see a reasonable description of his surroundings. There is actually more than one way to do this in Quest, but the easiest way is the <CODE>look &lt;description></CODE> tag - so named because it is intended to describe what the player sees if he looks around the room. So change the line that reads;
+<P><PRE>
+   look &ltEnter description here...>
+</PRE>
+to read something like;
+<P><PRE>
+   look &ltThis room is small, dingy and __
+   stacked to the ceiling with piles __
+   and piles of dust covered files.>
+</PRE><P>
+An important  point to notice here is the use of a space followed by a double underscore at the end of a line to tell Quest we are continuing on the next line. Quest ignores all the spaces before the first word in any line, so we can indent our code to enhance readability and it will still display properly within the game.<P>
+This code block then ends with the <CODE>end define</CODE> keywords.<P>
+At this point we actually have a game we can load into Quest. Our player can go nowhere and do nothing interesting, but it is possible to look at the game info from within Quest and see the storeroom being described. To do this, we must first save the amended file. I suggest selecting the 'Save as' option from Notepad and using a new name, 'mygame.asl' or something such.<P>
+A word of warning, Notepad will attempt to add the suffix '.txt' to the chosen filename. To avoid that happening, type the required name in double quotes e.g. "mygame.asl" in the File Name box of the Save As dialog box.<P>
+Once the file is safely saved somewhere, locate it, double click it and Quest should start and load up the 'game'. Play with the Quest menus and see where the info we added in the define game block is used. 
+<P>
+<CENTER>
+<A HREF="qtpg1-2.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+<A HREF="qtpg2-0.htm">
+   <IMG src=next.gif alt="Next Page" hspace=15 vspace=15 valign=top>
+</A>
+</CENTER>
+</BODY>
+</HTML>

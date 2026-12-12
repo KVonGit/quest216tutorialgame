@@ -1,0 +1,159 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>6.1: Using an object</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<BODY>
+<H2> 
+6.1: Using an object.
+</H2>
+<HR>
+Given the logical naming conventions used by Quest, we might have guessed  that the built in command we need to apply to use an object is the 'use' tag. This tag is very simple to code, being <CODE> use &lt;object> asl code here...</CODE> but requires the same consideration of which block to put it in as does the 'command' tag... only this time we have the added option of being able to put the tag not just in the game block and in any or every room block, but also in any or every object and character block too.<P>
+Way back when we added a 'give' tag to the Chloe character's code block, I mentioned that by putting the tag inside the block, <CODE> give &lt;object> </CODE> was implicity <CODE>give &lt;object> to Chloe</CODE>. Here, by putting a 'use' tag inside a code block defining an object or character, the tag means <CODE>use &lt;object> on object/character</CODE>.<P>
+This has implications, imagine we coded a use tag for a hammer in both a room, and a 'nail' object within the same room, this would look something like this:-<P><PRE>
+define room &lt;workshop>
+   look &lt;It's a workshop...>
+   use &lt;hammer> do some stuff!
+
+   define object &lt;nail>
+      look &lt;a two inch nail...yawn!>
+      use &lt;hammer> do different stuff
+   end define
+
+end define
+</PRE><P>
+So if the player is in the room with the nail and uses the hammer..how does Quest sort out which of the two to process? Well actually it's dead easy, although the tags look exactly the same, they do <U>not</U> respond to the same user command. The tag in the nail object will only execute if the player types <I>use hammer on nail</I> while the one in the room will only respond to <I>use hammer</I>. This means that a specific command to use the hammer on the nail will call the right code, while a more general 'use the hammer' might be coded to do something else entirely.<P>
+Now we've looked at how the tag works, we'll put it to use. Our player has been wandering around with access to a pair of wire cutters since fairly early on in the development of this game, so it's time to give him something to use them on. What we will do is add a valuable lantern, one that the player cannot take until he cuts the wire securing it. Here's the code we need to amend..:-<P><PRE>
+(game block changes)
+
+'--Code amended starts here
+ items &lt;wire cutters; bouquet; lantern>
+'--Code amended ends here
+
+'--Code added starts here
+use &lt;wire cutters> msg &lt;There's nothing to use those on here.>
+'--Code added ends here
+
+(Ticket Office block changes)
+
+define room &lt;Ticket Office>
+   Look &lt;This room has very high vaulted ceilings. __
+   Once grand, it is now very badly neglected and __
+   a rather sorry mess.>
+   prefix &lt;the>
+   north &lt;storeroom>
+   out &lt;platform>
+
+'--Code added starts here
+   use &lt;wire cutters> {
+      if not got &lt;lantern> then {
+      msg &lt;( |iassuming you meant to use them on the lantern.|xi )>
+      msg &lt;The sharp cutters make short work of the securing __
+      wires, and the valuable lantern drops into your hands.>
+      give &lt;lantern>
+      hideobject &lt;lantern>
+      set &lt;score; +10>
+      exec &lt;score>
+      }
+      else {
+      msg &lt;You've already done that!>
+      }
+   }
+'--Code added ends here
+
+   define character &lt;chloe>
+'--Code here omitted for brevity in this narrative only!		
+   end define
+
+'--Code added starts here
+   define object &lt;lantern>
+      look &lt;it's a beautiful example of a 19th Century __
+      railway lantern, worth a small fortune to a collector.>
+      prefix &lt;an oil>
+      take msg &lt;You can't do that, the lantern is securely fastened __
+      to its suspension bracket with strong wires.>
+      use &lt;wire cutters> {
+         msg &lt;The sharp cutters make short work of the securing __
+         wires, and the valuable lantern drops into your hands.>
+         give &lt;lantern>
+         hideobject &lt;lantern>
+         set &lt;score; +10>
+         exec &lt;score>
+      }
+   end define
+'--Code added ends here
+
+end define
+</PRE><P>
+Now although there's a lot of it, none of that code should look too daunting, only the 'use' tag is new. The interesting feature is that I've used it three times here, Here's how it works..<P> In all cases we assume the player has the wire cutters - in Quest you cannot use an object unless you have it.
+If the player types <I>use wire cutters</I> in any room but the Ticket Office, the tag in the game block is called..<I>There's nothing to use those on here.</I> is printed. Using the same command in the Ticket Office results in the code in the Ticket Office block being run, which tells the player we are assuming he means use the wire cutters on the lantern - and then executes the necessary code. The player typing <I>use wire cutters on lantern</I> runs the code in the lantern block.<P>
+I've used a conditional test in the Ticket Office code block here, to ensure the wire cutters can only be used once. This works because using the wire cutters gives the lantern to the player and that means the test condition 'not got &lt;lantern> will no longer return true. It doesn't just look untidy if the player can apparently use the wire cutters more than once, work through that code and it becomes clear that it would also allow the player to score 10 points every time he repeated <I>use wire cutters</I>. We don't need to do this test in the lantern object, because the code hides it, if <I>use wire cutters on lantern</I> was typed after the lantern had already been collected, Quest will no longer be able to find the lantern in the room and issue its default failure message (<I>what's that?</I>).<P>
+This is clearly a very simple puzzle, involving just needing to use one item on another, but serves to demonstate the principles and code required. To make more complex puzzles simply requires 'more of the same'.<P>
+One of the problems with setting puzzles is trying to avoid them being too obvious, the lantern puzzle above suffers badly in this respect. Because the player is actively told the lantern is an object and he's directly invited to look at it and discover its value, (it 
+appears in the 'quick actions' box), the 'puzzle' is pretty transparent.<P>
+Now if the lantern was just 'mentioned in passing' in the description of the Ticket Office, 
+but didn't show as an object in the 'quick actions' and wasn't listed separately in the 
+'You can see (x) here' list for the room, the puzzle would be a lot less obvious.<P>
+Clearly the object must be present in the room for the player to be able to look at or 
+interact with it, but as we have proved, when we define it normally it will be listed and shown. We've used <CODE>hidden</CODE> (or <CODE>hideobject &lt;name></CODE>) to remove objects from a room, but the player cannot interact at all with an object that is hidden. What we need is somewhere in between those two extremes. Quest provides the 'invisible' tag for this purpose, objects defined as <CODE>invisible</CODE> (or made that way later with <CODE>concealobject &lt;name></CODE>), don't show in the room description, nor in the quick actions, but are fully available to the player. Here's the code for the improved version of the puzzle :-<PRE>
+
+   define object &lt;lantern>
+      look &lt;it's a beautiful example of a 19th Century __
+      railway lantern, worth a small fortune to a collector.>
+      prefix &lt;an oil>
+
+'--Code added starts here
+      invisible
+'--Code added ends here
+
+      take msg &lt;You can't do that, the lantern is securely fastened __
+      to its suspension bracket with strong wires.>
+      use &lt;wire cutters> {
+         msg &lt;The sharp cutters make short work of the securing __
+         wires, and the valuable lantern drops into your hands.>
+         give &lt;lantern>
+         hideobject &lt;lantern>
+         set &lt;score; +10>
+         exec &lt;score>
+      }
+   end define
+
+(Ticket Office block changes)
+
+define room &lt;Ticket Office>
+
+'--Code amended starts here
+   look &lt;This room has very high vaulted ceilings and, in its heyday, was __
+   illumimated by four magnificent pendant lanterns.>
+   prefix &lt;the>
+   north &lt;storeroom>
+   out &lt;platform>
+   script {
+   msg &lt;Once a grand place, it's now very badly neglected and __
+   a rather sad sight, |xn>    	
+      if not got &lt;lantern> then {
+      msg &lt;only one lantern remains in place |xn>        
+      }
+      else {
+      msg &lt;all the lanterns are missing |xn>
+      }
+   msg &lt;and every single window in the room has been broken.>
+   }
+
+and so on...........
+</PRE>          
+Basically I've put the first half of the room description into a conventional <CODE>look</CODE> tag, and then used the room's <CODE>script</CODE> tag to tag on a bit more descriptive text that drops a hint about the lantern (or not!) using a conditional test. As it happens, this means the 'hint' of additional description only happens when the player enters the room, which is not a bad thing here. This is not really why the script tag 
+was provided, but a bit of judicious mis-use of ASL makes all sorts of things possible.<P>
+Try this code and see how it works. I think it's now a much better puzzle, so we'll press on and cover a rather 'technical' topic next, the <CODE>procedure</CODE>.<P>
+<CENTER>
+<A HREF="qtpg6-0.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+<A HREF="qtpg6-2.htm">
+   <IMG src=next.gif alt="Next Page" hspace=15 vspace=15 valign=top>
+</A>
+</CENTER>
+</BODY>
+</HTML>

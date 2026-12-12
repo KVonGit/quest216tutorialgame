@@ -1,0 +1,177 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>4.3: Nested tests</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<BODY>
+<H2>
+4.3: Nested Tests 
+</H2>
+<HR>
+Our conventional <I>if - then - else</I> test allows us to deal with two alternative scenarios, one if the test returns <I>true</I>, another if it returns <I>false.</I> Often that's enough, but sometimes a scenario arises where two variations are simply not enough. Enter the <I>nested conditional test</I>.<P>
+What this means is that we can set one conditional test to <I>conditionally</I> perform another conditional test, which in turn can <I>conditionally</I> perform another... an so on and on. I'm pretty sure there is a technical limit to the 'depth' of tests nested inside tests, but I'm totally sure that the code would get hopelessly unmanageable long before that limit was reached.<P>
+To illustrate the use of a 'nested conditional test' we will again use the n.p.c. Chloe. Currently she has two alternative responses to 'speak to', depending on whether our player has handed over the bouquet. What we will do is add another location to the game, this time an outdoor one, we will then arrange for Chloe to follow our player when he goes outside, and if spoken to whilst outside, complain that she is cold with different levels of severity according to her mood.<P>
+Setting up a new room is 'old hat' now, but we've not covered moving characters about before. I'm doing it almost 'in passing' here because it is so very easy. The room will be a railway platform, and we'll define it like so:-<P><PRE>
+define room &lt;platform>
+   look &lt;The centre of the deserted railway platform. __
+   Amazingly some of the old advertising boards are still __
+   legible, the promotional material outliving the products __
+   themselves which have all long since ceased to exist.>
+   alias &lt;the railway station platform>
+   indescription &lt;You are on:>
+   place &lt;the;Ticket Office>
+end define
+</PRE><P>
+I couldn't resist sneaking in another new tag or two here, did you notice that? The 'indescription' tag is used when Quest's default introduction to a room description (You are in <I>description</I>), isn't appropriate. Here our player being told he was 'in' the railway station platform would not really be acceptable, so I've overridden the default and Quest will now use 'You are on' as an 'introduction to the description' for this room. Note that the colon at the end of this tag's parameter indicates I want Quest to then print out the room description as normal, had I left it out only the text within the tag would be printed. This feature is intended to provide the author with even more control over what the player sees on his screen.<P>
+Until now we have used compass directions as exits for our player. There are other alternatives however, and here we're using the <CODE>place &lt<i>prefix if required</I>; room></CODE> tag. This works much like the compass directions except that the room is listed as a place the player can go to and appears in the quick actions window. <P>
+New too is the 'alias' tag, this is provided so that we may keep a nice short name for our room, for scripting, but provide it with an extended name for display to the player. It has other uses too, if we wanted to code a long street, say using four distinct rooms, we could (in fact MUST) give each room a discrete name, yet they could all have the same alias and display on screen as 'on Long Street'.<P>
+We need to add an exit to our Ticket Office now, one that leads to the platform. Another 
+useful alternative to compass directions (and one that fits nicely with the <I>You can go to ...</I> option ) is the <CODE>out</CODE> tag. This works much like the 'place' tag except that the room description reports 'You can go out to <I>room</I>'. Because we are stuck with the 'You can go out' bit and this tag doesn't support prefixes, we have to name (or alias) our rooms carefully if we want to use this tag. This is the code required:-<P><PRE>
+define room &lt;Ticket Office>
+   Look &lt;This room has very high vaulted ceilings. __
+   Once grand, it is now very badly neglected and __
+   a rather sorry mess.>
+   prefix &lt;the>
+   north &lt;storeroom>
+
+'- - Code added starts here - -
+   out &lt;platform> 
+'- - Code added ends here - -
+
+   define character &lt;chloe>
+   <I>( code omitted for brevity in this narrative only!)</I>
+   end define
+
+end define
+
+</PRE>
+Having added the new room, we will need to arrange for Chloe to follow the player backwards and forwards between Ticket Office and platform. There are plenty of ways to do this, and we'll use two of them here. The first method is to override 
+the directional tag so that it calls some ASL code rather than moving the player. We can of course move the player as part of that script and so this effectively lets us add to the normal functionality. That's how we'll code the exit to the Ticket Office from the platform and this is how it looks:-<P><PRE>
+define room &lt;platform>
+   look &lt;The centre of the deserted railway platform. __
+   Amazingly some of the old advertising boards are still __
+   legible, the promotional material outliving the products __
+   themselves which have all long since ceased to exist.>
+   alias &lt;the railway station platform> 
+   indescription &lt;You are on:>
+
+'- - Code modified starts here - -
+   place &lt;the; Ticket Office> {
+   movechar &lt;chloe;Ticket Office>
+   msg &lt;Chloe follows you inside.>
+   goto &lt;Ticket Office>
+   }
+'- - Code modified ends here - - 
+
+end define
+</PRE><P>
+These two new tags <CODE>movechar &lt;character;room to move to></CODE> and <CODE>goto &lt;room to move to></CODE> are pretty easy to follow, the former tag moves the character in its parameter list to the room in its parameter list (notice these parameters are separated by a semi colon - this is standard in ASL wherever a tag takes multiple parameters), the latter moves the <B>player </B> to the specified room.<P>
+We can use a similar method to add script to all the compass directions, with the subtle difference that we don't specify the target room, e.g. <CODE>east { ASL script here } </CODE>.<P> 
+That arranges for Chloe to follow the player from platform to Ticket Office, so now we need to code her move in the opposite direction. Here we hit a slight snag, although the Quest manual indicates that we may replace the parameter section of an 'out' tag with asl script exactly as we did with the 'place' tag, this is not the actually the case when using Quest's default room description method. We need a different approach - which is convenient for tutorial purposes.<P>
+All rooms have an optional <CODE>script <I>put asl commands here.. </I></CODE>tag. Whatever code we put into this tag will run as soon as the player enters the room. This can be used to trigger traps etc., but here when the player steps on to the platform, we'll use it to move Chloe.<P> 
+A thought occurs to me, adding an object on the platform will prove useful to us as well as adding a bit of 'atmosphere'. I decided on adding a wrecked vending machine (why this is useful will become clear momentarily). The code to add the object ought to be really obvious now, but the just in case, here's the platform block code with the new 'script' tag <I>and</I> the object code shown.:- 
+<P><PRE>
+define room &lt;platform>
+   look &lt;The centre of the deserted railway platform. __
+   Amazingly some of the old advertising boards are still __
+   legible, the promotional material outliving the products __
+   themselves which have all long since ceased to exist.>
+   alias &lt;the railway station platform>
+   indescription &lt;You are on:>
+   place &lt;the; Ticket Office> {
+   movechar &lt;chloe;Ticket Office>
+   msg &lt;|nChloe follows you inside.|n>
+   goto &lt;Ticket Office>
+   }
+	
+'- - Code added starts here - -
+   script {
+   movechar &lt;chloe;platform>
+   msg &lt;(Chloe eventually joins you, clearly reluctant to __
+   be outside on such a cold day.)>
+   }
+
+   define object &lt;vending machine>
+      look &lt;The cigarette vending machine is utterly wrecked, __
+      it's casing having been prised open with something __
+      like a wrecking bar in order to steal its contents. The rusty, __
+      torn metal indicates the theft occurred many years ago.> 
+      prefix &lt;a vandalised>
+   end define
+'- - Code added ends here - - 
+
+end define
+</PRE><P>
+I doubt that understanding the script tag presents a challenge now, so I'll say no more about it. At this point save the code and run it in Quest to verify that Chloe follows as we intended her to. It's interesting to see that these two methods of achieving the same thing (moving Chloe to follow the player) display rather differently to the player, this is something that can probably be used to advantage.<P>
+
+If all is well we will now move on to coding the nested conditional tests to give Chloe a better vocabulary. Firstly we will deal with her responses if she hasn't received the bouquet. Look at the existing code below and it should be obvious that when Chloe hasn't been given the bouquet, this test executes the instructions in its 'then' clause. What we will now do is put another test into that 'then' clause. The existing code then:- <P>
+<PRE>
+speak {
+   if got &ltbouquet&gt then {
+   say &lt|crI seem to spend hours waiting about for you.|cb>
+   }
+   else {
+   say &lt|crTell me honestly, does my bum __
+   look big in this skirt?|cb>
+   }
+}
+ </PRE><P>
+We want to change this so that it becomes:-
+<P><PRE>
+speak {
+    if got &ltbouquet&gt then {
+       if here &lt;vending machine> then {
+       say &lt;|crFor goodness sake hurry up, it's freezing __
+       out here.|cb>
+       }
+       else {
+       say &lt|crI seem to spend hours waiting about for you.|cb>
+       }
+   }
+   else {
+   say &lt|crTell me honestly, does my bum __
+   look big in this skirt?|cb>
+   }
+}
+</PRE><P>
+An explanation of this code is probably a good idea. When the code is called, it enters the first conditional test which checks 'does the player have the bouquet'. If this is <I>true</I> then that test's  <I>then</I> clause is called. At this point we know Chloe doesn't have the bouquet, so we now need to test for where she is. That's directly testable with some of Quest's advanced features, but here I've set the test as <CODE>if here &lt;vending machine></CODE>. The syntax used in tests is a little stilted, but one soon gets used to the 'shorthand' they use.<P>
+More lateral thinking is required here, that test actually returns true if the vending machine is in the <B>player's</B> current location. As we are coding the test within Chloe's 'speak' tag, and the player can't speak to her unless he is in the same room, this is functionally the same as testing if the vending machine is in the same room as Chloe. The logical progression from here is that as the vending machine is a non moveable object on the platform, if our test returns 'true' then Chloe must be on the platform.<P>
+That means for our second level test, the <I>true</I> clause is called when Chloe is on the platform and so an appropriate message can be printed. If Chloe is in the Ticket Office the test will fail and so the 'else' clause is called, so we need to print an appropriate message from that clause too. The thing to remember here is that this second level test only happens if the first test returned <I>true</I>.<P>
+To code the 'platform' response for Chloe in her post floral gift frame of mind is really just a question of repetition. This is how it looks:  <P><PRE>
+speak {
+    if got &ltbouquet&gt then {
+       if here &lt;vending machine> then {
+       say &lt;|crFor goodness sake hurry up, it's freezing __
+       out here.|cb>
+       }
+       else {
+       say &lt|crI seem to spend hours waiting about for you.|cb>
+       }
+   }
+   else {
+      if here &lt;vending machine> then {
+      say &lt;|crCould we go back inside soon please? I'm getting __
+      very cold.|cb>
+      }
+      else {
+      say &lt|crTell me honestly, does my bum __
+      look big in this skirt?|cb>
+      }
+   }
+}
+</PRE><P>
+This means we have now got four possible outcomes for a 'speak' command aimed at Chloe. This is the power of the conditional test, we can use it to simply add a bit of extra detail here and there, as a switch to direct our game onto alternate paths, or by using it in nested form, build up some very complex conditional behaviour. I hope you see now why I described this as <B>the</B> key feature of ASL at the top of the section.<P>
+This section was a bit heavy going at times, so in the next one we'll take a breather and look at a few of the simple to use features Quest has that allow us to make games more player friendly.    
+<P>
+<CENTER>
+<A HREF="qtpg4-2.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+<A HREF="qtpg5-0.htm">
+   <IMG src=next.gif alt="Next Page" hspace=15 vspace=15 valign=top>
+</A>
+</CENTER>
+</BODY>
+</HTML>

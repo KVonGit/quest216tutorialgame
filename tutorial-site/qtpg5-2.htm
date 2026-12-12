@@ -1,0 +1,104 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>5.2: Keeping Score</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<BODY>
+<H2>
+5.2: Keeping Score
+</H2>
+<HR>
+Keeping track of the players score during a game requires us to have some way to store a number, then recall it, increment or decrement it and store it again. We also need to be able to display the value of the stored number to the player so that he can read his score.<P>
+Quest allows us two ways to do this, we can use something called a 'numeric variable' - so called because it holds a number that can be varied, this is intended for general purpose usage - or we can use a special type of numeric variable - the so called <I>'collectable'</I> that has some very neat features.<P>
+Primary difference is that the value of a 'collectable' is (optionally) displayed in the 'items' (a.k.a. Inventory) window on the main Quest screen. It is also possible to specify more elaborate criteria to 'conditional tests' on the value of collectables. This is advanced territory, so we'll leave it at that for now. Collectables were intended to be used to store the values of things the player has collected, be it his score in points, how much cash he has, how many bullets he has left in his gun... the sort of stuff that one wants to display alongside the list of items in his possession.<P>
+Collectables are defined in the game block, in the one remaining commented out line in fact. We'll change the code first, then look at what it does.  <P><PRE>   
+define game &lt;The Ring>
+   asl-version &lt;210>
+   game version &lt;0.0 alpha>
+   game author &lt;Al Bampton>
+   game copyright &lt;© Da MaDbRiT 2000>
+   game info &lt;A Quest ASL Tutorial>
+   start &lt;storeroom>
+   items &lt;wire cutters;bouquet>
+   startitems &lt;bouquet>
+
+'- - Code modified starts here - -
+   collectables &lt;score dp=0 [You have scored ! out of 25]>
+'- - Code modified ends here - - 
+
+end define
+</PRE><P>
+Here we are defining a 'collectable' called <I>score</I>, the 'd' means 'dont display me when I'm equal to zero', the 'p' that this collectable is for storing positive numbers only and the '=0' is setting the starting value of the <I>score</I> collectable to 0. The text between the square brackets is what is actually displayed in the 'items' box, with the exclamation mark serving as a placeholder for where we want the value of '<I>score</I> to be inserted. There are quite a few variations possible here, and I suggest that once we've got our code up and running a look at the Quest ASL manual will be beneficial.<P>
+Having set this collectable up (that's all there is to it), we can't yet see it working because we have set it as a 'dont display me when I'm equal to zero' type. We need to code the awarding of a few points for giving Chloe the bouquet before this code can be seen in action. This is another easy one, here's the <CODE>give &lt;bouquet></CODE> tag for Chloe, showing the changes.<P><PRE> 
+   give &ltbouquet> {
+   say &lt|crFlowers for me? how sweet! thank you.|cb>
+   lose &ltbouquet>
+
+'- - Code amended starts here - -
+   set &lt;score; +5>   
+'- - Code amended ends here - - 
+
+   }
+</PRE><P>
+We use the <CODE>set &lt;collectable;option></CODE> tag to change the value held in the collectable here. The <I>option</I> can be to add to, subtract from or make equal to either a real number or the value of another collectable or numeric variable. In the example we have '+5' , which adds 5 to the value of <I>score</I>.<P>
+Save and run this code in Quest. The 'You have scored ..' pops into view as soon as we hand over the bouquet and the 'score' is no longer 0. This represents a really easy way to present a scoring system and the only thing to watch out for is that we don't allow the points to be collected twice. It's suprising how many games can be finished with a score of 180 out of 155 or something such.<P>
+There's an alternative to this method though, and one that I actually prefer. Rather than have the score continuously visible in the 'items' window, I like to arrange things so that the player can display his score in the main game window at any time he wishes by typing a command. The slight snag here is that Quest doesn't actually have an inbuilt command to do this, so we will have to add our own - this will be what is called a <I> user command</I>.<P>
+I feel the word <B>score</B> would make an appropriate <I>user command</I> for this purpose, so we need to add the code to implement that command. The code itself is really easy, the concept of where to put it needs a little more thought. Back in section 3.2, under the heading <I>giving things to a non player character</I> I made the following assertion:- <P><Font color=blue><I>  
+"By carefully selecting where and how to define a response to player input we can ensure the response operates on a specific character, a specific object or even just in a specific room, or we can set it to apply throughout the game (we'll come to how we do that soon)."</I><Font color=black><P>
+Strictly speaking, we may actually add a <I>user command</I> tag to the game block <I>and</I> to any or all of the room blocks. Before we can understand why that is useful we need to examine how Quest processes the player's input. The general principle is that Quest always starts with the most specific possibility and then expands is scope outwards until it finds (or fails to find) the appropriate coded response.<P>
+In practice, this means that when the player issues a command, Quest looks first in the current room (the current room being where the player is) for a coded response, if it finds one it processes that and the cycle is complete. If there is no response coded in the current room then it looks to the game block.. again if it finds one it processes that and the cycle is complete. If it fails to find one then it will trot out it's default message about not understanding the command.<P>
+This allows us lots of flexibility, imagine we wanted to code a command for <I>shout</I>, which if the player issued it in a library would have him forcibly ejected. That's easy, add the necessary tag and code to the library room, and 'Bob's your aunties husband' - shouting in the library gets the player ejected. The problem is that clearly the player could actually 'shout' in any other room in the game... and if we add that 'shout' command only to the library, his trying to use it elsewhere will generate a 'command not understood', which is very misleading and looks really bad to boot.<P>
+If we move the same tag to the define game block, no matter where the player is in the game, the command is found and processed, so our player 'shouts' while in the bathroom  and is told the librarian throws him out into the street, oops!<P>
+We could get fancy and use a conditional test or two in the 'shout' command tag's code to avoid this, but that is making hard work of it. The solution is to put the tag with 'throwing out' code in the room it applies to, and add another 'shout' command tag in the game block that simply prints a suitable message... maybe "You shout as loud as you can... and feel SO much better afterwards."<P>
+Now, if the player types 'shout' in the library, Quest finds the 'throw out' version of the tag in that room and executes it, while using 'shout' anywhere else will cause Quest to fall back to the game block's 'You .... feel SO much better.' response. This works nicely in the context of a game and leads me to a 'rule', when we code a user command, even if it is intended to only work in one place in the game, we should always make sure that there is a suitable 'catch all' version of the command in the game block, even if its only 'you can't use that command here.' it's much preferable to allowing Quest to tell the player it doesn't understand the command at all.<P>
+Having drifted off into explaining the logic of <I>user commands</I>, it's high time I got back to the intended usage here. We need a <B>score</B> command, logically we want the player to be able to use it any room of the game, so we need a tag in the 'game block'. We don't need it to do anything special in any other room, so the <I>global</I> version is all we need. The code looks like this:<P><PRE> 
+define game &lt;The Ring>
+   asl-version &lt;210>
+   game version &lt;0.0 alpha>
+   game author &lt;Al Bampton>
+   game copyright &lt;© Da MaDbRiT 2000>
+   game info &lt;A Quest ASL Tutorial>
+   start &lt;storeroom>
+   items &lt;wire cutters;bouquet>
+   startitems &lt;bouquet>
+   collectables &lt;score dp=0 [(You have scored ! out of 25)]>
+
+'- - Code added starts here - -
+   command &lt;score> msg &lt;|n( You have now scored ~score~ out of 25. )>
+'- - Code added ends here - - 
+
+end define
+</PRE><P>
+The syntax of the 'command' tag is pretty straightforward, <CODE>command &lt;command word(s)> whatever ASL script we want the command to run goes here.</CODE><P>The only thing that is really new is the use of the <I>tilde</I> (~) character. This is used to enclose the name of the collectable, so that Quest will not treat it as just more text to print, but identify it as being the name of a collectable and print that collectable's <I>value</I>. Save the file and run it in Quest. try typing 'score' to see how it works. Give Chloe the bouquet, use score again and see how it works in practice.<P>
+Now we probably don't need both versions of showing the score in the same game and, (assuming we prefer the latter version) as we are still using the collectable we can't just leave it out! We need to suppress the display of the collectable in the items window, this is simply a question of 'emptying' the collectable's message attribute, it looks like this after modification: <PRE> 
+'- - Code amended starts here - -
+   collectables &lt;score p=0 []>
+'- - Code amended ends here - - 
+</PRE><P>
+( Strictly speaking I didn't need to remove the 'd' for 'don't display me when zero' here, because this tag has nothing to display anyway).<P>
+The slight disadvantage with the <B>score</B> driven method as it stands is that the player doesn't get the visual message that he's scored points for giving the bouquet to Chloe as he does in the previous method. This is easy to remedy though, and we do it by modifying the <CODE>give &lt;bouquet></CODE> tag a little, it looks like this:-<P><PRE> 
+   give &ltbouquet> {
+   say &lt|crFlowers for me? how sweet! thank you.|cb>
+   lose &ltbouquet>
+   set &lt;score; +5>   
+
+'- - Code added starts here - -
+   exec &lt;score>
+'- - Code added ends here - - 
+
+   }
+</PRE><P>
+We <I>could</I> have used a <COEDE>msg &lt;message></CODE> tag here, effectively repeating the code we added to the <B>score</B> user command, but why bother? By using the <CODE>exec &lt;command></CODE> tag, we can tell Quest to run any command we want, just as if had been entered from the keyboard. Using this tag to call <B>score </B> every time we code something that changes the score makes our lives easier, tells the player what he needs to know, and ensures the score is always presented in a consistent format.<P>
+To 'keep score' this chapter has introduced two of Quest's most powerful features, the ability to add our own commands, and the ability to run any existing command from a simple line of ASL code. I cannot emphasise enough just how enormously useful these are, yet (as we have seen) they are really very simple to use. We've used both features in their simplest forms here, they can do very much more but even when 'taken to the limit' they will always be obviously derived from this simple syntax.<P>
+We have also seen how to define, set and read the values of 'collectables' and gained some insight into how Quest goes about its business. In the next part, we will take a look at counting the moves a player has made, and touch on what are called 'daemons and fuses'.<P>  <CENTER>
+<A HREF="qtpg5-1.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+<A HREF="qtpg5-3.htm">
+   <IMG src=next.gif alt="Next Page" hspace=15 vspace=15 valign=top>
+</A>
+</CENTER>
+</BODY>
+</HTML>

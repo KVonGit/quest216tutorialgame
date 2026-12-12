@@ -1,0 +1,57 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>1.2: Introducing TUTORIAL.ASL</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<H2>
+1.2: Introducing TUTORIAL.ASL
+</H2>
+<HR>
+Along with this file you should have received a copy of a file named 'TUTORIAL.ASL'. This is a basic 'template' for a Quest game. During this tutorial we will develop this file into a small game. Currently the file is actually a very small one, and shows just how simple and self explanatory Quest's ASL is. Load the file into NOTEPAD (from here on I'll assume that is the chosen text editor) and it will appear like so:-
+<P><PRE>
+'TUTORIAL.ASL (Template)
+
+define game &ltEnter name of game here...>
+   asl-version &lt210>
+   game version &lt1.0>
+   game author &ltEnter your name here...>
+   game copyright &lt© 2000>
+   game info &ltgame info here>
+   start &ltstart room here>
+'  items &ltitems here; separated by semicolons>
+'  startitems &ltitems; separate by semicolons>
+'  collectables &ltcollectables; separate by semicolons>
+end define
+
+define room &ltEnter room name here...>
+   look &ltEnter description here...>
+end define
+
+define text &ltintro>
+Welcome to my game.
+end define
+
+define text &ltwin>
+You WON!
+end define
+
+define text &ltlose>
+You LOST!
+end define
+</PRE><P>
+There are two aspects of the above code that need pointing out. <P>Firstly, some lines begin with the single quote character (') -  this serves as a sign to the Quest engine, and means 'ignore this line, it's not part of my game'. The primary use of this feature is to allow the author to put comments and explanations into his or her code. A perfect example is the very first line, it's simply a note of the file name and its purpose.<P>
+Later in the code three consecutive lines of ASL code have been prefixed with the quote character, effectively turning them into comments that Quest will ignore. I've done this because although we don't need these particular lines just yet, we will do very shortly. By adding the quote we can leave the lines in our code, ready for when we want them, yet exclude them from the game. Later when we are ready to use those lines, remove the quote and hey presto they are part of the game. This temporary exclusion of lines by use of the quote is an incredibly useful 'trick' when trying to track problems and is referred to as 'commenting out', for what I hope are now obvious reasons.<P>   
+Second thing to notice is that the code is actually arranged in five blocks. Each block starts with the keyword <CODE>define</CODE> and ends with the keywords <CODE>end define</CODE>. The <CODE>define</CODE> keyword is always followed by another keyword specifying what type of code block is being defined and then a name for the thing being defined (shown in &lt > brackets).<P> In our template, from the top we have a <CODE>define game &ltenter name of game here..></CODE> block, this contains general information relating to the game, (much of what needs to go here is very obvious, but I'll go through the options later). This is followed by a <CODE>define room  &ltenter name of room here..></CODE> block. In Quest, all the possible game locations are referred to as rooms.. it might seem odd to refer to a location you describe as being in the middle of a forest as a room - but you will soon get used to it.<P> Finally there are three blocks that define text to be printed as an introduction, (<CODE>define text &ltintro></CODE>), when the player wins, (<CODE>define text &ltwin></CODE>), or when the player loses (<CODE>define text &ltlose></CODE>). There are other types of code block possible, and we will almost certainly want more than one room in our game, this file represents the bare minimum.  
+<P>
+<CENTER>
+<A HREF="qtpg1-1.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+<A HREF="qtpg1-3.htm">
+   <IMG src=next.gif alt="Next Page" hspace=15 vspace=15 valign=top>
+</A>
+</CENTER>
+</BODY>
+</HTML>

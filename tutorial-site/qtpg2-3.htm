@@ -1,0 +1,68 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>2.3: Taking Items</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<BODY>
+<H2>
+2.3: How to allow 'Taking' of Items
+</H2>
+<HR>
+First thing to remember, if we want an object to be an item the player can pick up and carry, we have to tell the Quest engine that in advance, in the 'game' block.<P>
+Currently we have a section that looks like this:-
+<P><PRE>
+   start &ltstoreroom>
+'  items &ltitems here; separated by semicolons>
+'  startitems &ltitems; separate by semicolons>
+'  collectables &ltcollectables; separate by semicolons>
+end define
+</PRE><P>
+Remember I said we'd <i>'commented out'</i> those three lines because we'd need them soon? Well we need one of them now.. remove the quote from the 'items' line, and amend it so that the section looks like this:- 
+<P><PRE>
+   start &ltstoreroom>
+
+'- - Code amended starts here - -
+   items &ltwire cutters>
+'- - Code amended ends here - - 
+
+'  startitems &ltitems; separate by semicolons>
+'  collectables &ltcollectables; separate by semicolons>
+end define
+</PRE><P>
+That tells Quest that the wire cutters are an 'item', i.e. an object that can be collected by the player, we now need to add a few simple commands to the definition of the wire cutters to make that possible.<P> What we require is that in response to a player command to 'take' the wire cutters, the wire cutters be given to the player, also they be made to disappear from the room, and a message confirming what has happened to be shown. That means three things have to happen in response to a 'take' command, to make it so we need to modify the 'code block' relating to the wire cutters like this:
+<P><PRE>
+define object &ltwire cutters>
+   look &ltThey're very sturdy, with rubber 	covered handles>
+
+'- - Code added starts here - -
+   take {
+   give &ltwire cutters>
+   hideobject &ltwire cutters>
+   msg &ltYou take the wire cutters.>
+   }
+'- - Code added ends here - - 
+
+   prefix &lt;a pair of>
+end define
+
+</PRE><P>
+Essentially what happens in response to the 'take' keyword is contained between the curly braces { }, In fact if we only have one action to carry out we don't need to use the braces at all, for example ,if we didn't want to hide the wire cutters and show the message we could have used:
+<P><PRE>
+   take give &ltwire cutters>
+</PRE><P>
+Now that's not much practical use here, but it's as well to know, because it makes understanding the way the braces operate easier. Unless Quest finds an opening brace { <b>on the same line</b> as the keyword it assumes there is only one line of action to perform. However if it finds an opening brace on that keyword line, it just keeps on performing the actions we set, line by line until it finds a closing brace }.<P>
+So, wherever we need to do more than one thing in response to player input we can use these braces to define the limits. I'll spell out the rule here -  when we want multiple lines to be processed we <b>must</b> put the opening brace on the same line as the keyword as shown above, if we don't Quest will have no way of knowing what we want and will treat the keyword as being followed by a 'braceless' single line action, and things will simply not work.<P>
+This question of format is acually harder to grasp than the code itself.. which is why I covered it first. The actual 'statements' of what we want Quest to do are so obvious they hardly need elaboration, but just for completeness - <CODE>give &ltwire cutters></CODE>' gives the player the wirecutters, <CODE>hideobject &ltwire cutters></CODE> makes the wire cutters disappear from the room and <CODE>msg &ltYou take the wire cutters></CODE> displays a message on the screen.<P>
+Save the gamefile and run it in Quest... hey presto! we have wire cutters the player can pick up and carry about.<P>
+<CENTER>
+<A HREF="qtpg2-2.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+<A HREF="qtpg3-0.htm">
+   <IMG src=next.gif alt="Next Page" hspace=15 vspace=15 valign=top>
+</A>
+</CENTER>
+</BODY>
+</HTML>

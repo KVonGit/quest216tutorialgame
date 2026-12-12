@@ -1,0 +1,83 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>3.1: Adding a Non-Player Character</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<BODY>
+<H2>
+3.1: Adding a Non-Player Character
+</H2>
+<HR>
+Next up, we'll add a character to our game, someone the player can interact with. In this case it'll be a friendly human character (we'll call her 'Chloe') though we could add a giant 4 headed, venom spitting carnivorous spider in the same way.<P>
+Like our player, 'Chloe' has to start the game in one of the rooms. We can achieve this by 'nesting' the block defining her inside the appropriate room block. That should sound very familiar, "just like defining an object", because it's exactly the same method. A brief aside here - a hangover from earlier releases of Quest means that  it's actually possible to define a Character in the game block. This facility exists for backwards compatibilty only and is now considered as an 'obsolete' feature. I personally recommend you avoid doing this and I know that view is shared by Quest's creator.<P>
+We'll have 'Chloe' start in the Ticket Office we defined earlier, so open your gamefile in Notepad, scroll down to the section where the 'Ticket Office' is defined and add code so that it looks like this:-<P><PRE>
+define room &ltTicket Office>
+   look &ltThis room has very high vaulted ceilings. __
+   Once grand, it is now very badly neglected and __
+   a rather sorry mess.>
+   prefix &ltthe>
+
+'- - Code added starts here - -
+   define character &ltchloe>
+   look &ltIt's Chloe, your |ivery|xi pretty girlfriend. __ 
+   |n( Who's a lucky boy then? )>
+   end define
+'- - Code added ends here - - 
+
+end define
+</PRE><P>
+With any luck that'll almost all seem plain sailing... except for those funny symbol bits in the 'look' tag. The word "very" is preceded by <B>|i</B> and then followed immediately with <B>|xi</B>, while "Who's" is preceded by <B>|n</B>. These are text formatting codes, they allow us to force a new line to be started, emphasise sections of text by changing their colour, italicising them, making them bold or underlined, or any combination of the those styles. There is an exhaustive list of possibilities in the Quest manual. Here I've used <B>|i</B> to turn on italic text for the word "very" and then <B>|xi</B> to turn it off again. Then I've used <B>|n</B> to force Quest to show the "( Who's a lucky boy then? )" remark on a new line.<P>
+This embedding of text format changes within the text is a very useful facility and we can use it wherever Quest has text to show... very effective if not overdone.<P>
+Quckly returning to an earlier point I touched on, had we defined 'Chloe' in the game block we would need to tell Quest which room she starts the game in. To do that we'd need to add a tag within her defining code block like so :-<P><PRE>
+   define character &ltchloe>
+   look &ltIt's Chloe, your |ivery|xi pretty girlfriend. __ 
+   |n( Who's a lucky boy then? )>
+
+'- - Code added starts here - -
+   startin &ltTicket Office>
+'- - Code added ends here - - 
+
+ end define
+</PRE><P>
+Note we only need to do this if we define Chloe in the game block. I include this code because it's possible and you might come across a character coded this way when you look at other people's code. I'll repeat myself for effect here, I <B>strongly</B> advise you to define characters inside room blocks as this is the approved method.<P>
+At this point save your gamefile and run it in Quest. As you move into the Ticket Office you will notice that Quest tells you Chloe is present, and allows you to look at or even speak to her.. try it! While you're at it try taking the wire cutters and then type 'give wire cutters to Chloe'.<P>
+We should find our description of Chloe is displayed in response to 'look at Chloe'. Speaking to her gets us the response of 'It says nothing.' while we should also get a response of 'Chloe doesn't want it' to trying to give her the wire cutters.That might not be perfect in this case, but it still demonstrates a neat feature of Quest. If we don't need a character to respond to being spoken to, or being given something we need do almost nothing, Quest will respond with an 'all purpose' message that is quite often all that's needed.<P>
+Assume we have an item that the player must give to one specific NPC and no other, and a LOT of NPC's in our game. We'll need to code something to allow the chosen NPC to receive the item, (we'll cover how to do that soon) but because Quest will automatically provide a refusal message for the other NPC's we don't have to code anything at all for them.<P>
+One thing we might take issue with here, most ladies I know would be EXTREMELY unhappy to be referred to as 'it' in this way. To allow Quest to construct a default message that is tailored to the gender of each character, there's an optional tag available. The tag is used like this;<P><PRE>
+define character &ltchloe>
+   look &ltIt's Chloe, your |ivery|xi pretty girlfriend. __ 
+   |n( Who's a lucky boy then? )>
+
+'- - Code added starts here - -
+   gender &ltshe>
+'- - Code added ends here - - 
+
+end define
+</PRE><P><FONT size=3 color=black>
+We can use this tag, set to 'he' or 'she' or 'it' as appropriate, and then for most cases we can simply leave Quest to it's own devices. If we don't put the tag in Quest defaults to 'it' as we have already seen. Make this change to your gamefile, save it and run it in Quest... Now in response to 'Speak to Chloe' we get 'She says nothing.' - much nicer!<P>
+Or it would be if we didn't want her to respond... for this tutorial let's assume she's been waiting in this God-forsaken Ticket Office for some time for our player to arrive and we want her to reply accordingly. We want her to respond to a 'speak' command, and we do that like so:-<P><PRE>
+define character &ltchloe>
+   look &ltIt's Chloe, your |ivery|xi pretty girlfriend. __ 
+   |n( Who's a lucky boy then? )>
+   gender &ltshe>
+
+'- - Code added starts here - -
+   speak &lt|crI seem to spend hours waiting for you.|cb>
+'- - Code added ends here - - 
+
+end define
+</PRE><P>
+Not hard to work out what will happen when our player speaks to Chloe now is it? Notice I've used those embedded text formatting commands again, this time to set the text colour to red at the start and back to black at the end of Chloe's greeting. Here I've used the colour to make this text stand out from the rest because it's being 'spoken' by Chloe.<P>
+An aside here, If this were a full game I would ensure that all future words spoken by Chloe would be displayed in this colour <i>and that nothing else would.</i> This is a point of taste and opinion, but I think that colour used sparingly and to denote a specific type of text is a desirable feature, it's easy to pick out speech from narrative, and I find it just helps to 'read' the game if the two are distinguished as clearly as possible.<P>
+<CENTER>
+<A HREF="qtpg3-0.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+<A HREF="qtpg3-2.htm">
+   <IMG src=next.gif alt="Next Page" hspace=15 vspace=15 valign=top>
+</A>
+</CENTER>
+</BODY>
+</HTML>

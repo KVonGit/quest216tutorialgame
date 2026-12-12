@@ -1,0 +1,91 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>6.4: More User Commands</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<BODY>
+<H2>
+6.4: More User Commands.
+</H2>
+<HR>
+</CENTER>
+So far we have added only a simple one word user command <B>score</B>. It's quite possible to add far more sophisticated commands that that, we could for example add a multi word command like this <CODE>command &lt;fire gun> do &lt;shoot></CODE>, this works exactly as we have seen already, to trigger the script (ow!) the player must type <I>fire gun</I> rather than <I>score</I>.<P>
+The really neat part comes when we use a command tag with a string variable in it, this allows us to write general purpose commands that can work on multiple objects. As an illustration we will code a command that allows the player to drop anything he is carrying. The code for the command tag looks like this:-<PRE>
+command &ltdrop #item_to_drop#> do &lt;drop_item><P></PRE>
+Ignore the <CODE>do &lt;drop_item></CODE> for a moment, that is calling a yet unwritten procedure to deal with this command, the interesting bit is how the string variable works. What happens is that if the player types <i>drop the bouquet of flowers</i> Quest first processes all synonyms, then identifies the 'drop' part and puts the rest of the command into the string variable <B>item_to_drop</B>, which means that if we read that string with #item_to_drop# we will find it contains <B>bouquet</B>. Had he typed <I>drop the wire cutters</I> the same string would contain <B>wire cutters</B>.<P>
+This is powerful stuff, allied to a good choice of synonyms this one user command can pass the correct name for whatever object in typed by the player to a procedure designed to 'drop' it, one command for all.. imagine if we had to code a 'drop bouquet' command, a 'drop wire cutters' command and a 'drop lantern' command and so on separately.. a decent sized game would be a trial of patience!<P>
+The procedure would be coded something like this.. this time I'm going to illustrate the code how I would type it into a game, with explanatory comments actually IN the code.<P><PRE>
+
+
+'====================================================================
+
+'==Procedure to drop items. item name is passed in #item_to_drop# ==
+
+define procedure &lt;drop_item>
+
+'==Check player has got the item, if true drop the object, if false 
+'==display a suitable message and end the procedure. Use showobject 
+'==tag to ensure that object becmes visible in the room.
+
+   if got &lt;#item_to_drop#> then {
+      moveobject &lt;#item_to_drop#;#quest.currentroom#>
+      showobject &lt;#item_to_drop#>
+      lose &lt;#item_to_drop#>
+      msg &lt;You drop the #item_to_drop#.>	
+   }
+   else {
+      msg &lt;You aren't carrying the #item_to_drop#.>
+   }
+
+end define
+ 
+'====================================================================
+
+</PRE>
+All that should seem fairly straightforward, although we've not used 
+all of those tags before they are obvious variations on tags we have 
+seen. The only new feature is that mysterious string variable that 
+sneaked in <CODE>#quest.currentroom#</CODE>, we didn't set that up 
+anywhere so where did it come from?<P>
+The fact is Quest allows us to read a whole list of strings it uses internally, 
+they all start with <B>quest.</B> and have pretty descriptive names. 
+This one holds the name of the room the player is currently in. (Take a look at the Quest reference manual to see a list of the other VERY useful variables we may read.) <P>
+The code works by moving the 'dropped' item to the current room, 
+making sure it's normally visible, removing it from the player's 
+inventory and finally printing a suitable message.<P> Earlier when we 
+were coding the scoring routine we made use of another of these internal strings 
+<CODE>#quest.command#</CODE>, which holds the text last typed by the player. If you 
+look back now in light of this you'll see that we read that variable and compared it 
+ to the word <I>score</I>, using <B>not</B> so that the test returned <I>true</I> if the variable wasn't equal to the word <I>score</I>. The end result being that if the player hadn't typed 'score' we then incremented the 'moves' collectable...<P>
+Told you I'd come back to that.....<P>
+Add the <I>drop</I> command to the tutorial game now, remembering 
+that if you want this command available everywhere it goes in the 
+game block and that the procedure is defined as a separate block 
+and should NOT be nested. Run the amended file in Quest, you should 
+be able to pick up and drop the items in the game repeatedly.<P>
+Now we've provided a general purpose way to drop items, we have 
+introduced a bug into our game. Way back we selected to test if 
+Chloe had been given the bouquet by actually testing if the player 
+still had it. When we coded that, there was only one way the player 
+could not have the bouquet, now he can drop it we cannot assume that 
+just because he no longer has it, Chloe must have.<P>
+I'll not show the code necessary to fix this issue, try writing it 
+for yourself - a clue though, think about the 'flag' we coded earlier.<P>
+<P>
+Useful routines like the 'drop' code above we might well want to use again and 
+again in different games. Quest allows us to put such code into a separate file 
+which can be simply included into each game we write, such files are called <I>
+libraries</I> and we'll finish this Quest taster with a look at what they are 
+and how to use them.<P>
+<CENTER>
+<A HREF="qtpg6-3.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+<A HREF="qtpg6-5.htm">
+   <IMG src=next.gif alt="Next Page" hspace=15 vspace=15 valign=top>
+</A>
+</CENTER>
+</BODY>
+</HTML>

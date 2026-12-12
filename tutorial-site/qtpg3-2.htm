@@ -1,0 +1,102 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>3.2: Giving things to a Non-Player Character</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<BODY>
+<H2>
+3.2: Giving things to a Non-Player Character
+</H2>
+<HR>
+We've currently left our player being chastised for his tardiness by the Non-Player Character 'Chloe', To proceed with the tutorial game we'll provide him with something he can give to Chloe to appease her. We'll be unoriginal and provide him with a bouquet of flowers for that purpose.<P>
+We add the bouquet in exactly the same way as we added the wire cutters, obviously it's going to be an 'item' too, because we need the player to carry it. Just one subtle variation from the wire cutters, we'll arrange things so we have the player start the game <i>already carrying the bouquet.</i><P>
+Most of this will be familiar now, but  this is how the 'storeroom' block of our gamefile should look after the bouquet has been added;
+<P><PRE>
+define room &ltstoreroom>
+   look &ltThis room is small, dingy and __
+   stacked to the ceiling with piles __
+   and piles of dust covered files.>
+   prefix &lta>
+	
+   define object &ltwire cutters>
+      look &ltThey're very sturdy, with rubber covered handles>
+   end define
+
+'- - Code added starts here - -
+   define object &ltbouquet>
+      look &lta beautiful bouquet of spring flowers>
+      hidden
+   end define
+'- - Code added ends here - - 
+
+end define
+</PRE>
+Notice that there's a new keyword <CODE>hidden</CODE>, within the block defining the bouquet. We have to define the bouquet in a room somewhere in our game to be able to use it, but because we want it to appear as being held by the player from the very start, we don't want Quest to show the bouquet as being present in whatever room we define it in. The <CODE>hidden</CODE> command effectively means the bouquet will 'disappear' from the game just like the wire cutters did when we used <CODE>hideobject &ltwire cutters></CODE> earlier.<P>
+A point to remember here is that it doesn't actually matter which room we use to define a 'hidden' object, because it won't show to the player wherever it is. Providing the object is defined <i>somewhere</i > in the game all will be well.<P>
+Of course we also need to add the bouquet to the items list or we will run into problems, so back to the define game block and amend it like so; 
+<P><PRE>
+start &ltstoreroom>
+
+'- - Code amended starts here - -
+   items &ltwire cutters;bouquet>
+   startitems &ltbouquet>
+'- - Code amended ends here - - 
+
+'   collectables &ltcollectables; separate by semicolons>
+end define
+</PRE><P>
+Notice I've added the bouquet to the <CODE>items &lt;list></CODE> list, and that the two items are separated by a semi-colon. That means the 'bouquet' is now a carryable item. To mark it as being an item the player <i>starts the game with</i>, I've added it to the <CODE>startitems &lt;list></CODE> list and removed the single quote 'commenting out' that line. So in summary, to make an item start the game in the players posession we simply define it and add it to the <CODE>items</CODE> list as normal, then add <CODE>hidden</CODE> to its definition and its name to the <CODE>startitems</CODE> list.<P>
+Save the gamefile and run it in Quest. Now when our player starts out he is carrying a bouquet.. however if he tries to give it to Chloe he'll be told she doesn't want it. Unless we want Chloe to appear ungrateful (and we don't) it's time to code her acceptance of the peace offering.<P>
+To make Chloe accept the bouquet gracefully, we need to modify the game block defining her, something like this will do the trick: 
+<P><PRE>
+define character &ltchloe>
+   look &ltIt's Chloe, your |ivery|xi pretty girlfriend. __ 
+   |n( Who's a lucky boy then? )>
+
+'- - Code added starts here - -
+   give &ltbouquet> {
+   say &lt|crFlowers for me? how sweet! thank you.|cb>
+   lose &ltbouquet>
+   }
+'- - Code added ends here - - 
+
+end define
+</PRE><P>
+Before I run through the way that works, I'll touch on a programming concept that we've used here and previously without explanation. Here we're coding a response to the player input <B>give bouquet to Chloe</B>. By adding this code <i>within the block defining Chloe</i> we ensure that this code only applies to her. Notice how we don't actually mention Chloe at all, we're checking for <B>give &ltbouquet></B>. This is because being coded within the block defining Chloe, it's implicit that we are referring to an attempt to give the bouquet to her. If there were another NPC, and there was no response to the <B>give bouquet</B> command coded, that NPC would trot out the '<i>Whateverhernameis</i> doesn't want it' default response.<P>
+This is an important and powerful concept. By carefully selecting where and how to define a response to player input we can ensure the response operates on a specific character, a specific object or even just in a specific room, or we can set it to apply throughout the game (we'll come to how we do that soon).<P>
+Back to the code.. it's pretty straightforward, we're using the { } curly braces again because we have two actions to carry out in response to <B>give bouquet</B> ('to Chloe' is implicit remember!).<P>
+Firstly we show Chloe's verbal response, here I've used the <CODE>say</CODE> command, and not the <CODE>msg</CODE> command. The only difference is that <CODE>say</CODE> displays its content in double quotes by default and <CODE>msg</CODE> doesn't. I've embedded the text formats to show her speech in red text again. The second command is <CODE>lose &ltobject></CODE>, as we might expect, this has the opposite effect to the <CODE>give &ltobject></CODE> command we used when the player took the wire cutters - i.e. the bouquet disappears from the items (a.k.a. Inventory) window.<P>
+Once again, save the gamefile and then run it in Quest. Now when the player gives Chloe the flowers she accepts them and responds favourably, while the bouquet vanishes from the inventory, that's much better isn't it?<P>
+Those who've played about a bit with the game so far will realise that while everything works when our player carries out commands in the correct order and repeats nothing, this game looks fine, but if he doesn't - well things go a bit wrong. Try speaking to Chloe <i>after</i> you've given her the bouquet and you'll find she's STILL complaining about your timekeeping.<P>
+We'll fix that in the next section, where we start to get into the real meat of coding a game. As a light diversion, (and because I promised we'd do it in this section), let's show our player a picture of Chloe when he looks at her. Go to the <CODE>define character &ltchloe></CODE> block, and amend the code as indicated below.
+<P><PRE>
+define character &ltchloe>
+
+'- - Code amended starts here - -
+   look {
+   msg &ltIt's Chloe, your |ivery|xi pretty girlfriend. __ 
+   |n( Who's a lucky boy then? )>
+   show &ltchloe.jpg>
+   }
+'- - Code amended ends here - - 
+
+   give &ltbouquet> {
+   say &lt|crFlowers for me? how sweet! thank you.|cb>
+   lose &ltbouquet>
+   }
+end define
+</PRE><P>
+Here we are making use of a very neat coding facility that ASL has tucked away in its locker, <I>most</I> ASL tags can have their normal parameter block replaced with any further ASL code we wish. Here we've dropped the 'look' tag's normal parameter block containing a description to display and replaced it with a couple of ASL instructions instead. This is a very powerful feature that we'll make a lot of use of.<P> 
+Notice those curly brackets being put to use again, they're marking the beginning and end of the section of code we want processed in response to the 'look' command this time. Notice too how we're using the same text to describe Chloe but now need to do it as a separate <CODE>msg</CODE>. The picture is displayed by the <CODE>show &ltfilename.filetype></CODE> command. Save the gamefile - then after making sure that the file called 'chloe.jpg' is in the same folder - run it in Quest and select <B>look at</B> Chloe.<P>Almost unbelievably, that's really all there is to adding pictures to a Quest game.<P> 
+<CENTER>
+<A HREF="qtpg3-1.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+<A HREF="qtpg4-0.htm">
+   <IMG src=next.gif alt="Next Page" hspace=15 vspace=15 valign=top>
+</A>
+</CENTER>
+</BODY>
+</HTML>

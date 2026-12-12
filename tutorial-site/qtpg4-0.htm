@@ -1,0 +1,29 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>4: The Conditional Test</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<BODY>
+<H2>
+4: The Conditional Test
+</H2>
+<HR>
+We are now able to define rooms, objects and characters, deal with taking and giving items, displaying messages and even showing pictures. What we've not covered at all yet is how to present alternatives according to the game position.<P>
+Essentially, presenting alternative outcomes for a specific command, depending on the current scenario presented to the player is the thing that makes our work a game, no alternatives and it's just a straightforward story. <P>
+Taking our tutorial game, at the end of the last section I mentioned how Chloe's rather impatient response to being 'spoken to' never changes. That's not very desirable, because although we have given the player a way to apparently appease her, if he speaks to her after giving her the bouquet it would seem not to have worked at all.<P>
+What we need is to code a way to change her response after she's been given the flowers, to provide an alternative speech according to her change in situation if you will. What we want to do could be expressed like so:<P>
+When the player speaks to Chloe, <B>if</B> she has been given the bouquet, <B>then</B> we'll have her say something nice, or <B>else</B> we'll have her complain about the players timekeeping.<P>
+Those bold words are the key here, Quest has a way to deal with this requirement, it's called a 'conditional test' and its keywords are <B><I>If, Then & Else.</I></B>
+<P>  
+<CENTER>
+<A HREF="qtpg3-2.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+<A HREF="qtpg4-1.htm">
+   <IMG src=next.gif alt="Next Page" hspace=15 vspace=15 valign=top>
+</A>
+
+</BODY>
+</HTML>

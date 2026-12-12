@@ -1,0 +1,99 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>2.1: Rooms and Movement</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<BODY>
+<H2>
+2.1: Rooms and Movement
+</H2>
+<HR>
+Having run the game file as it stands, you will have noticed that the Quest engine puts the name of the current room in the location bar at the top of the screen, and, before printing the description we supplied in the <CODE>look &ltdescription></CODE> tag, prints a message like so:
+<P><PRE>
+You are in <B>storeroom</B>.<P>
+</PRE>
+The 'You are in' part of this message is the default introduction Quest supplies for room descriptions. In this case it doesn't read very naturally, but fortunately Quest allows us several ways to improve on that. Here it would we better to have Quest report:
+<P><PRE>
+You are in a <B>storeroom</B>.</PRE>
+Simply prefixing the room's name with 'a' makes things read much better. To add a prefix to a room's name, open the 'MYGAME.ASL'  file in Notepad, locate the 'block' of code that defines the 'storeroom' and modify it so that it looks like this. 
+<P><PRE>
+define room &ltstoreroom>
+   look &ltThis room is small, dingy and __
+   stacked to the ceiling with piles __
+   and piles of dust covered files.>
+
+'- - Code added starts here - -
+   prefix &lta>
+'- - Code added ends here - - 
+
+end define
+</PRE></P>
+I've marked the code added, (you don't need to put in these comments of course!). This little change illustrates one of Quest's best features, you could hardly wish for a more logical and easy to follow approach.<P>
+Having 'tidied up' the storeroom, it's time to add a second room to our game, and provide the means of moving between the two rooms. I think you will be pleasantly surprised by how easy it is to do this. First job is to create another room, and this is done by simply adding a new <CODE>define room &ltname></CODE> block to the 'MYGAME.ASL' file. It can be added anywhere after the <CODE>define game &lt;name></CODE> and the only thing to be careful of is that we don't put the newly defined block inside an existing block.<P>
+(Defining one block inside another is called 'nesting' - and while it's a valid technique and one we'll use a lot later on - we do NOT use it with room blocks.)<P>
+So, amend your game file by adding the indicated lines: 
+<P><PRE>
+define room &ltstoreroom>
+   look &ltThis room is small, dingy and __
+   stacked to the ceiling with piles __
+   and piles of dust covered files.>
+   prefix &lta>
+end define
+
+'- - Code added starts here - -
+define room &ltTicket Office>
+   look &ltThis room has very high vaulted ceilings. __
+   Once grand, it is now very badly neglected and __
+   a rather sorry mess.>
+   prefix &ltthe>
+end define
+'- - Code added ends here - - 
+
+define text &ltintro>
+ ....<i> and so on.... </i>
+</PRE><P>
+Notice that the two rooms are defined in precisely the same fashion, the words may be different, but the structure stays the same. We can add as many rooms as we want, all will be created in exactly this manner... easy isn't it?<P>
+Extra Brownie points for those who noticed I used a different 'prefix' of 'the' for the Ticket Office.. :-)<P>
+You might wonder why I didn't just name the storeroom 'a storeroom', and the Ticket Office 'the Ticket Office' in the <CODE>define room &ltname></CODE> line. There are two reasons, one it looks ugly.. it would print as:
+<P><PRE>
+You are in <B> the Ticket Office</B>.<P>
+</PRE>
+Which I don't like, but more importantly, when we come to write code to move things around in the game world the code stays neater without all those prefixes.<P>
+Having got two rooms, we now have to provide a means of moving between them, and this brings us to a vital part of game design that should be pretty much sorted before we even touch our keyboards.. we need to have made a map of our intended 'game world'. Obvious really - before we can code the relationships between rooms we need to know where they are in relation to each other. I've done that for this tutorial, and so we can proceed knowing that the storeroom lies north of the ticket office.<P>
+That means we need our player, (he's starting in the storeroom remember), to be able to move SOUTH, and then be in the Ticket Office. So, we need to add code to the storeroom 'block' to allow that. The code we need to add is shown (in the hopefully familiar method) below:
+<P><PRE>
+define room &ltstoreroom>
+   look &ltThis room is small, dingy and __
+   stacked to the ceiling with piles __
+   and piles of dust covered files.>
+   prefix &lta>
+
+'- - Code added starts here - -
+   south &ltTicket Office>	
+'- - Code added ends here - - 
+
+end define
+</PRE></P>
+That is it, our player can now move South to the Ticket Office. It's easy stuff, this Quest code!<P>
+Now you would be forgiven for thinking that as we've set an exit South from the storeroom to the Ticket Office, there would automatically be a corresponding exit  North from the Ticket Office to the storeroom. In fact that isn't so and although you might think that illogical at first, consider this possiblity. Suppose the exit from the storeroom was a sprung loaded fire door, only openable from the inside? Having moved through it, there would be no means of return. Given that restricting the player's movements is a powerful 'puzzle tool' in adventure games, Quest doesn't assume exits are 'two way'. To make that exit two way is ridiculously easy though... just add the line:
+<P><PRE>
+   north &ltstoreroom>	
+</PRE>
+to the 'Ticket Office' code block (use the 'storeroom' block shown above as a model if you're unsure of how it should look). If you now save 'MYGAME.ASL', and then load it into Quest you should find you can move between the storeroom and Ticket Office with North /South (or the direction buttons in the Quest interface). 
+<P>There's a very common problem likely to crop up here. Typically this presents as though moving <I>seems</I> to take the player to the right room, but there's no description being shown.<P>
+If this happens the most usual cause is that you do not have an <B>exact</B> match between the movement tag of room A and the define room tag of room B. The first thing to look for is a spelling error in one or the other of the tags, it's obvious really that Quest will treat 'Hallway' and 'Halway' as not relating to the same room, but less obvious (and harder to spot!) are mistakes like using 'Bathroom' and 'Bath room'.<P> 
+The hardest error of all to spot is the mismatch of capitalisation. An example, if room A  has a tag like so:- <CODE>west &lt;hallway></CODE>, whilst the 'hallway' is actually defined as <CODE>define room &lt;Hallway></CODE> these are <U>not</U> the same to Quest. This error crops up a lot throughout Quest code, and it will drive you to distraction at some point if you don't remember the golden rule....   ASL is <B>case sensitive</B>! Look back and you'll see that all the keywords in our code so far are lower case, that is not a point of coding style, it is absolutely essential if we want the code to work.     
+<P>
+<CENTER>
+<A HREF="qtpg2-0.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+<A HREF="qtpg2-2.htm">
+   <IMG src=next.gif alt="Next Page" hspace=15 vspace=15 valign=top>
+</A>
+
+</CENTER>
+</BODY>
+</HTML>

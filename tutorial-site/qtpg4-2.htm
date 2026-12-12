@@ -1,0 +1,100 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>4.2: What! - no 'Else'??</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<BODY>
+<H2>
+4.2: What! - no 'Else'??</H2> 
+<HR>
+That subject line ought to give a heavy hint as to the form of the conditional test in it's most basic form. We do <B>not</B> have to provide the an 'else' clause. There will be times that we want to make a test, which is <B>if</B> <I>test result is 'true'</I>  <B>then</B> <I>do something cool</I> <B>else</B> <I>do nothing and simply carry on.</I><P>
+When this situation arises, the <B>else</B> clause, (if we included it) would need to be empty or at least contain code that performed some meaningless task. That is clearly somewhat pointless, so typing the 'else' clause is actually <B>optional</B>, we only need to to do that when we have alternative code to process as a a direct result of the test failing.<P>
+However, leaving out the 'else' can cause us problems if we don't understand what actually happens when we write code without it.  Consider the following piece of 'pseudo code':-<P><PRE>
+Tell player we are performing the test.
+   if <I>test condition</I> = <I>true</I> then {
+   Tell player the test was passed
+   }
+Tell player the test failed
+</PRE><P>
+Now when the test result is false, this will produce something like:-<P></FONT><PRE>
+Beginning test
+Test FAILED!
+</PRE><P>
+At which point it <I>seems</I> like the code works perfectly well, but things will go awry if the test result is true, because this code would then produce:- :-<P></FONT><PRE>
+Beginning test
+Test passed
+Test FAILED!
+</PRE><P>
+That can't be right can it? The problem is that this code was written on the mistaken assumption that it would process that <I>tell player the test failed</I> instruction if the test failed, i.e. as if it was part of an <B>else</B> clause. This is a very common error and understanding why it doesn't work is essential to learning how to follow the flow of code through conditional tests.<P>  
+The way in which an 'if-then-else' test works never changes, an illustration of the logic in pseudo code looks like this: <P><PRE>
+   if <I>test condition</I> = <I>true</I> then {
+   This code is processed only if the test is <I>true.</I>
+   }
+   else {
+   This code is processed only if the test is <I>false.</I>
+   }
+Any code from here on is processed whether the test 
+returns <I>true</I> <B>or </B><I>false.</I>
+</PRE><P>
+If we don't provide an <B>else</B> clause, the code is processed as if the else clause is present, but empty of meaningful code. The blue text of the following pseudo code is exactly what we had 'coded' before, but the code is actually processed as if the additional red text is also present: <P><PRE>
+Tell player we are performing the test.
+   if <I>test condition</I> = <I>true</I> then {
+   Tell player the test was passed
+   }<font color=red>
+   else {
+   do nothing at all.....
+   }</font>
+Tell player the test failed
+</PRE><P>
+Now when we compare the last two examples it's obvious why the original 'else-less' code doesn't work properly, we have accidentally put code that clearly belongs in the <B>else</B> clause of this particular conditional test <U>outside</U> the test and in an area where it's always going to be processed. Thus when we are coding a conditional test, we should consider the logic of it most carefully, making sure we really don't need that <B>else</B> clause before we leave it out.<P>
+Having covered the potential pitfalls of using a conditional test without the else clause, we'll now make use of it in our game to enhance the description of Chloe. We'll do this by reworking her 'look' tag so that if she has been given the bouquet the description of her is extended to reflect that, but if not the description is not extended at all.<P>
+The code we need looks like this:-<P>
+<PRE>
+   define character &lt;chloe>
+
+'- - Code modified starts here - -
+      look {
+      msg &lt;It's Chloe, your |ivery|xi pretty girlfriend|xn>
+      if not got &lt;bouquet> then {
+      msg &lt;, carrying the beautiful bouquet you gave her|xn>
+      }
+      msg &lt;. |n( Who's a lucky boy then? )>
+      show &lt;chloe.jpg>
+      }
+'- - Code modified ends here - - 
+
+      gender &lt;she>
+
+      speak {
+         if got &lt;bouquet> then {
+         say &lt|crI seem to spend hours waiting about for you.|cb>
+         }             
+         else {
+         say &lt;|crTell me honestly, does my bum look big __
+         in this?|cb> 
+         }
+      }
+            
+      give &lt;bouquet> {
+      say &lt;|crFlowers for me? How sweet! Thank you.|cb>
+      lose &lt;bouquet>
+      }
+   
+   end define
+</PRE><P>
+As usual I've sneaked in another couple of ASL features here. Firstly notice that once again we are using a test to see if the <B>player</B> has the bouquet as our condition, just as we did in the 'speak' tag. However this time we need the test to result in a true (and therefore execute the 'then' clause) if the player has given the flowers to Chloe and so no longer has them - this is the reverse of what the 'speak' tag needed. It's easy to do this, all we need to do is rewrite the condition, rather than testing for 'player has got the bouquet', we test for 'player has not got the bouquet'.<P>
+The 'if then' test (without else) is used to conditionally insert a phrase into the description of Chloe. The point to look at here is how I've placed the punctuation and spacing within the 'msg' tag parameters. The formatting code <B>|xn</B> actually makes this kind of thing possible by suppressing the generation of 'carriage return and new line' that normally occurs at the end of any displayed message and allows us to stitch together text in this way. <P>
+Having covered the simple and normal versions of the 'conditional test' in some detail, it's time to move on and cover the nested version of the conditional test. These appear intimidating at first, but if you followed this section then they aren't even half as bad as they first look!   
+<P>
+<CENTER>
+<A HREF="qtpg4-1.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+<A HREF="qtpg4-3.htm">
+   <IMG src=next.gif alt="Next Page" hspace=15 vspace=15 valign=top>
+</A>
+</CENTER>
+</BODY>
+</HTML>

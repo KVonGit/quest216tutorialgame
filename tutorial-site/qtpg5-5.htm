@@ -1,0 +1,214 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>5.5: Getting Flashy with it</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<BODY>
+<H2>
+5.5: Getting Flashy with it
+</H2>
+<HR>
+O.K. I admit it, this is just about adding nice, but really rather trivial, touches to our 
+tutorial game. We'll add an intro, play a bit of music and arrange for our 'Chloe' character to address the player by name. We'll start by adding an intro sequence, as this needs to run at the start of the game, it has to go in the <CODE>startscript</CODE> tag of the game block. Because most of the code required is going to seem ridiculously easy, I'll just list out the code, and then run through how it works afterwards.<P><PRE>
+'MYGAME.ASL (Template)
+
+define game &lt;The Ring.>
+   asl-version &lt;210>
+   game version &lt;0.0 alpha>
+   game author &lt;Al Bampton>
+   game copyright &lt;© Da MaDbRiT 2000>
+   game info &lt;A Quest ASL Tutorial>
+   start &lt;storeroom>
+   items &lt;wire cutters; bouquet; lantern>
+   startitems &lt;bouquet>
+   collectables &lt;score p=0 []; moves n=0 []; huff-factor p=10 []>
+   command <score> {
+   msg &lt;|n( In ~moves~ moves, you have now scored ~score~ out of 25. )>
+   }
+   afterturn {
+      if not is &lt;#quest.command#;score> then {
+      set &lt;moves; +1>
+      }
+      if here &lt;chloe> then {
+      set &lt;huff-factor;-1>
+         if has &lt;huff-factor;-1> then {
+         say &lt;|crHuh! If you're going to ignore me, I'm off!|cb>
+         msg &lt;|nChloe turns on her heel and marches off...>
+         hidechar &lt;chloe>
+         playerlose
+         }
+         if has &lt;huff-factor;-4> and has &lt;huff-factor;+0> then {
+         msg &lt;|nChloe seems very bored..>
+         }
+      }
+   }
+
+'- - Code added starts here - -
+
+   default fontname &lt;arial>
+   default fontsize &lt;10>
+
+   startscript {	
+   nointro
+   playmidi &lt;alstune.mid>
+   font &lt;times new roman>
+   msg &lt;|jc|s60|cr"The Ring">
+   pause &lt;3000>
+   font &lt;arial>
+   msg &lt;|s20|clA Quest tutorial by>
+   pause &lt;3000>
+   msg &lt;|i|cgAl Bampton.|xi|n>
+   pause &lt;5000>
+   msg &lt;|cb|s14A rather trivial game that demonstrates __
+   how to use most of the features of Quest A.S.L.|n>
+   pause &lt;5000>
+   wait &lt;|n|cr|s12Press any key to proceed...|cb|s00>
+   msg &lt;|jl>
+   playmidi &lt;>
+   clear
+   }   
+
+}
+'- - Code added ends here - - 
+
+end define
+</PRE>
+This is what the added code does:-<PRE>
+   default fontname &lt;arial>
+   default fontsize &lt;10>
+</PRE>
+This is fairly obvious stuff, these tags set the default font and size of the text output to 
+the game window. It's tempting to use some of one's favourite exotic fonts, but don't - not all our players will have the fonts we do on their PC's, stick to the standard 'supplied with Windows' fonts.<P>
+The <CODE>startscript</CODE> contains a whole block of code... but a lot of it is repetitious so it's not as bad as it looks. The first line <CODE>nointro</CODE> simply prevents Quest from displaying the default <CODE>define text &lt;intro></CODE> text as we are overriding it here. N.B. Even though we don't use it, leave that tag in place or Quest will throw an error.<P>
+The next tag, <CODE>playmidi &lt;alstune.mid></CODE>, starts the named midi file playing 
+in the background, again a very simple tag.<P>
+We then use <CODE>font &lt;times new roman></CODE> to change the font, this is because we 
+want the main title to stand out. The main title is printed centred, in 60pt text and in red. This is the standard <CODE>msg &lt;message></CODE> tag we've seen any times before, 
+but here using quite a few formatting tags (see manual for details).<P>
+Having reset the font style to 'arial', the script now proceeds with a series of <CODE>msg &lt;message></CODE> tags, separated by occurrences of the <CODE>pause &lt;milliseconds></CODE> tag. This therefore displays the lines sequentially, with a predetermined time delay between each line being displayed.<P>
+Exentually we arrive at the <CODE>wait &lt;message></CODE> tag, this displays 'message' and temporarily halts the program until the player presses a key.<P>
+As soon as a key is pressed, the script proceeds. The <CODE>msg &lt;|jl></CODE> is there purely to set the text back to left aligned for the game, it seems odd, but we may only use <B>one</B> format code in any one tag, so this one has to have a tag of its own.<BR>
+The repeated <CODE>playmidi</CODE> tag has an empty parameter section, this effectively stops the previous midi file playing. Last but not least <CODE>clear </CODE>
+clears all the text from the game output window and the game begins.<P>
+If we now want Chloe to address our player by name, we have to have a mechanism to some way to store a piece of text, then recall it, maybe modify it and store it again. If that sounds familiar it's because it isn't so different from the collectable variables and numeric variables we met earlier, the thing is that those variables deal with numbers, we need to deal with a piece of text here.<P>
+Quest provides a variable type for just that purpose, it's called the 'string' variable (because it deals with srings of characters), and we'll use one to store our player's name.<P>
+So we need to have our player enter his name, and then store it somewhere. The tag for having the player enter anything into Quest is <CODE>enter &lt;string-variable>,</CODE>, this is how we would amend the startscript for this purpose..<PRE>
+  startscript {	
+   nointro
+   playmidi &lt;alstune.mid>
+   font &lt;times new roman>
+   msg &lt;|jc|s60|cr"The Ring">
+   pause &lt;3000>
+   font &lt;arial>
+   msg &lt;|s20|clA Quest tutorial by>
+   pause &lt;3000>
+   msg &lt;|i|cgAl Bampton.|xi|n>
+   pause &lt;5000>
+   msg &lt;|cb|s14A rather trivial game that demonstrates __
+   how to use most of the features of Quest A.S.L.|n>
+   pause &lt;5000>
+   wait &lt;|n|cr|s12Press any key to proceed...|cb|s00>
+  
+'- - Code added starts here - -
+   msg &lt;Please type in your first name..>
+   enter &lt;player_name>
+'- - Code added ends here - - 
+
+   msg &lt;|jl>
+   playmidi &lt;>
+   clear
+   }   
+</PRE>
+Having got our player's name, we ought to make use of it, let's have Chloe say 
+a personalised thank you for the flowers.. here's the code:<PRE>
+'- - Code amended starts here - -
+   give &ltbouquet> {
+   say &lt|crFlowers for me? how sweet! thank you #player_name#.|cb>
+   lose &ltbouquet>
+   set &lt;score; +5>   
+   exec &lt;score>
+   }
+'- - Code added ends here - - 
+</PRE><P>
+Just as we used the tilde (~) and percent (%) keys to read the value of collectable and 
+numeric variables, we need to use the hash (#) to read a string variable. Save this code 
+and try it.<P>
+Depending on how you chose to type in your name, you might have noticed that it wasn't 
+properly capitalised. In fact if you typed in 'gEoFFrEy' or gEOFFREY as a first name, that's exactly how it was displayed in Chloe's speech. That isn't very elegant, so we'll make use 
+of some of the built in <i>functions</I> that Quest has to manipulate strings, so that we always have the name properly capitalised.<P>
+We have to do this in two bites, first we'll use a function to turn the whole string to lower case, then another to capitalise the first letter. Functions are however a new topic, so we will look at the syntax of these first.<P>
+Functions can seem rather confusing, so it might help to think of a Function as a person you can call on to do work for you. Imagine that this person is a taxation expert, and you have to find the individual tax liability for a whole bunch of items. You're dialogue with the Tax Expert might go like this..<P>
+You: "Number 1, Cost $10,000, tax class 'B', allowances 15%."<P>
+Tax Expert: $1625.<P>
+You: "Number 2, Cost $3,200, tax class 'E', allowances 11%."<P>
+Tax Expert: $225.<P>
+The concept is that you are supplying data to the Tax Expert, he is processing it and giving you the answer. With a Function, the data is supplied as 'parameters' and the function is said to 'return a value'. We read this 'return' value by surrounding the whole function expression in dollar ($) characters, thus the code to read the return value of a Quest function looks like this:-<PRE>
+$Function_name(parameters)$</PRE>
+
+If the function was our 'Tax Expert' it might well be:-
+<PRE>
+$Tax_Expert(%cost%;#tax_class#;12)$
+</PRE><P>
+Note that the 'return' value can be numeric or a string and there can be any number of parameters, depending on how the function itself is written. Notice that In this illustration we are passing the values of the variables in the parameter string, this is most important, failure to use the 'read value' indicators will generate some very odd results!<P>
+After all that, the built in functions we want to use here are very simple, single parameter examples. The first one is a function called <CODE>lcase</CODE>, meaning 'lower case', it takes one parameter, which must be either the content of a string variable or a piece of text, and 'returns' the passed text converted to lower case. What we want to do is pass our 'player_name' string to this function, read the result, and put it back into the 'player_name' string. We do it like so:-<P><PRE>
+setstring &lt;player_name;$lcase(#player_name#)$></PRE>
+<P>
+The <CODE>setstring</CODE> tag is the 'string' equivalent of the <CODE>setvar</CODE> tag we met when looking at mumeric variables. It works in precisely the same way, the code on the right of the semi-colon is evaluated first, and it's result is stored in the variable named on the left of the semi-colon. Assuming that player_name was 'gEoFFrEy' before this code, follow how that is passed to the 'lcase' routine, that routine is read and returns 'geoffrey', then the 'player_name' string is set to the result.<P>
+Following on from that, we need to use the 'capfirst' function, this capitalises the first letter of any text passed to it, and is another single parameter function that returns a string, so this looks pretty darn similar to the previous code...<PRE>
+setstring &lt;player_name;$capfirst(#player_name#)$></PRE>
+<P>
+That does it, our player name is now converted to what is sometimes known as 'proper' capitalisation. All we need to do is add this code to the startscript, immediately after 
+player types in his name.
+<PRE>
+startscript {	
+   nointro
+   playmidi &lt;alstune.mid>
+   font &lt;times new roman>
+   msg &lt;|jc|s60|cr"The Ring">
+   pause &lt;3000>
+   font &lt;arial>
+   msg &lt;|s20|clA Quest tutorial by>
+   pause &lt;3000>
+   msg &lt;|i|cgAl Bampton.|xi|n>
+   pause &lt;5000>
+   msg &lt;|cb|s14A rather trivial game that demonstrates __
+   how to use most of the features of Quest A.S.L.|n>
+   pause &lt;5000>
+   wait &lt;|n|cr|s12Press any key to proceed...|cb|s00>
+   msg &lt;Please type in your first name..>
+   enter &lt;player_name>
+
+'- - Code added starts here - -
+   setstring &lt;player_name;$lcase(#player_name#)$>
+   setstring &lt;player_name;$capfirst(#player_name#)$>
+'- - Code added ends here - - 
+
+   msg &lt;|jl>
+   playmidi &lt;>
+   clear
+   }   
+</PRE>
+Make the changes, save the code and run it in Quest, to verify that the name you input (provided it is a one word name!) is always properly presented. Quest has a whole host of 
+inbuilt functions, (and inbuilt strings) that we can access to help with coding our game.<P>
+<HR>
+<H2>
+Another technical diversion.
+</H2>
+We are not tied to using just Quest's inbuilt functions, we can build our own if we wish 
+to, they are defined in code blocks just like everything else in Quest. Although I don't 
+propose to do it in this text, it's quite possible to build that 'Tax Expert' function if we need to, while a function called 'proper' could be written to call the inbuilt functions 
+as we have done here internally and therefore convert any passed string to a 'proper' 
+capitalised one. This is definitely getting a bit too advanced for inclusion here, but it 
+serves to illustrate that Quest ASL is a very powerful and expandable beast!
+<CENTER>
+<A HREF="qtpg5-4.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+<A HREF="qtpg6-0.htm">
+   <IMG src=next.gif alt="Next Page" hspace=15 vspace=15 valign=top>
+</A>
+</CENTER>
+</BODY>
+</HTML>

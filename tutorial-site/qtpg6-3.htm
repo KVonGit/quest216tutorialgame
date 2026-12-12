@@ -1,0 +1,173 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>6.3: Selections & Flags</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<BODY>
+<h2>
+6.3: Selections & Flags
+</H2>
+<HR>
+The remaining code block we've not covered is the <CODE>define selection</CODE> block.<P>
+Selection blocks are just a nice convenient way to present the player with a 'make a choice from this list' dialogue box. Each choice is associated to its own ASL script which then runs. These are really easy to code and if everything that has come before in this text is understood, implementing a 'selection' block will be very plain sailing indeed. We will 
+divert from discussing these until we flesh out our game a bit, then put one into a 
+practical scenario.<P>
+What we will do is add another room, another character, and another object. These are going 
+to provide the 'end-game' for this tutorial. There's nothing much new in this first bit, just add in the code below.<PRE>
+define room &lt;Antique Shop>
+   look &lt;Casey's Antique shop is full of vaguely interesting artefacts..>
+   place &lt;the railway station; platform>
+   alias &lt;Casey's Antique Shop>
+
+   define character &lt;Casey>
+      look &lt;He's small, sharp featured and wiry, but __
+      looks scrupulously honest,>
+      gender &lt;he>
+      speak &lt;Well? what ya got for me then #player_name#>	
+   end define
+
+   define object &lt;ring>
+      look &lt;A beautiful antique ring, its pure gold and __
+      set with a cluster of diamonds and sapphires.>
+      prefix &lt;an antique>
+      take &lt;You can't afford it.. unfortunately.>
+   end define
+end define
+</PRE>
+No new tags here,  but obviously we'll need to put a matching tag in the platform room, that'll read <CODE>place &lt;Casey's<B>;</B> Antique Shop></CODE>, put it in now.. make sure you put in that semi colon though...easy to miss, then save and run this code in Quest.<P>
+You should be able to move freely around, pick up the wire cutters, use them to get the lantern and give the flowers to Chloe, scoring 15 out of 25 in the process.<P>
+We will now add script to call a selection block when the player gives the lantern to 
+Casey, this is how it looks.<PRE>
+
+   define character &lt;Casey>
+      look &lt;He's small, sharp featured and wiry, but __
+      looks scrupulously honest,>
+      gender &lt;he>
+      speak &lt;Well? what ya got for me then #player_name#>	
+      give &lt;lantern> choose &lt;caseys_offer>
+   end define
+</PRE>
+The new tag here is <CODE>choose &lt;name of selection block></CODE>, this calls the named 
+selection block. The <CODE>define selection &lt;name></CODE> itself looks like so:- be careful <B>not</B> to accidentally nest this one inside another block!
+<PRE>
+define selection &lt;caseys_offer>
+   info &lt;Having examined the lantern carefully..Casey __
+   offers you a deal...>
+   choice &lt;2,500 Dollars in cold, hard, cash.> setvar &lt;gameover;1> 
+   choice &lt;The (tasteful?) painting "Reclining __
+   Nude", by Van Klumpff> setvar &lt;gameover;1>
+   choice &lt;The antique ring.> setvar &lt;gameover;2>
+   choice &lt;You decide to keep the lantern yourself.> setvar &lt;gameover;1>
+end define
+</PRE>
+This is a nice simple block, the <CODE>info &lt;text></CODE>, tag contains a leader to the 
+choices available, while each choice is presented with a <CODE>choice &lt;text> script here..</CODE> tag. On selection of a choice, the numeric variable <B>gameover</B> is set to a value, either 1 or 2. What's all that about then, what has that numeric variable got to do with anything? Well it's being used here as what's known as a <B>flag</B>.<P>
+The concept of flags is quite simple, they are used to provide convenient test criteria, here's an example.<P>
+Suppose we had a scenario where the player had to collect five objects and assemble them to make a machine. Later in the game we need to test if he has actually completed making that machine - how would we test for that? Check he has all the required objects.. that's five conditions, then we have to test that he assembled them, this gets unwieldy very quickly!<P>
+What we would probably do is use a 'flag'. We would create a numeric variable called 'machine-built' and set it to zero at the start of the game, then when the player actually assembled the machine correctly we would set 'machine_built' to 1. Later on, when we need to check if he completed the machine we can then test like this<P><CODE>if is &lt;%machine-built%;1> then.....</CODE><P>
+Thus the variable is being used as a <B>flag</B> to indicate something has happened, which is where the name comes from.<P>
+<HR><H2>
+A point of accepted practice</H2>
+The choice of 0 and 1 for the value here is actually significant in that it facilitates some coding shorthand, I won't go into that here, other 
+than to say 0 is usually set to represent <B>false</B> and any other number <B>true</B>. 
+It's not essential to understand why this is important just yet, but if you set a 'flag' called <I>window-busted</I> to 1 when the window is intact, and to zero when it's broken, you will have hardened coders spinning in their beds in confusion...<P>
+<HR>
+Back to our game, and the <B>gameover</B> variable, it's a <B>flag</B> of course, and so 
+having added it to the game's startscript and set it to 0 (i.e. the flag reads as 'gameover = false') we will now build a test into our afterturn routine so that if this 
+flag becomes <i>true</I> the game is ended, otherwise it simply continues to run.<P>
+Because there are two possible ways for the game to conclude (win or lose), we can use the <i>non false</I> values of 1 & 2 to represent these alternatives. The code looks like this (just afterturn and startscript are affected) :-<PRE>   
+   afterturn {
+      if not is &lt;#quest.command#;score> then {
+      set &lt;moves; +1>
+      }
+      if here &lt;chloe> then {
+      set &lt;huff-factor;-1>
+         if has &lt;huff-factor;-1> then {
+         say &lt;|crHuh! If you're going to ignore me, I'm off!|cb>
+         msg &lt;|nChloe turns on her heel and marches off...>
+         hidechar &lt;chloe>
+         playerlose
+         }
+         if has &lt;huff-factor;-4> and has &lt;huff-factor;+0> then {
+         msg &lt;|nChloe seems very bored..>
+         }
+      }
+
+'-- Code added starts here
+      if is &lt;%gameover%;1> then {
+      do &lt;bad_move>
+      playerlose
+      }
+      if is &lt;%gameover%;2> then {
+      do &lt;good_move>
+      playerwin
+      }
+'-- Code added ends here
+
+   }
+
+   startscript {	
+   nointro
+   playmidi &ltalstune.mid>
+   font &lt;times new roman>
+   msg &lt;|jc|s60|cr"The Ring">
+   pause &lt;3000>
+   font &lt;arial>
+   msg &lt;|s20|clA Quest tutorial by>
+   pause &lt;3000>
+   msg &lt;|i|cgAl Bampton.|xi|n>
+   pause &lt;5000>
+   msg &lt;|cb|s14A rather trivial game that demonstrates __
+   how to use most of the features of Quest A.S.L.|n>
+   pause &lt;5000>
+   wait &lt;|n|cr|s12Press any key to proceed...|cb|s00>
+   msg &lt;|nPlease enter your first name..>
+   enter &lt;player_name>
+   setstring &lt;player_name;$lcase(#player_name#)$>
+   setstring &lt;player_name;$capfirst(#player_name#)$>
+   msg &lt;|jl>
+   playmidi &lt;>
+   clear
+'-- Code added starts here
+   setvar &lt;gameover;0>
+'-- Code added ends here
+   }
+</PRE>
+The new gameover tests call two procedures, these don't exist yet, so we need to add them, they will look like so (again do not nest these!)<PRE>
+
+define procedure &lt;bad_move>
+   msg &lt;Chloe looks furious...|n|cr"You had your chance __
+   and you blew it.. #player_name#, you're a loser!!|cb>
+   exec &lt;score>
+end define
+
+define procedure &lt;good_move>
+   msg &lt;Chloe looks delighted.. |n|cr"You're a big romantic fool __
+   #player_name#, buying me such a beautiful engagement ring!"|cb>
+   set &lt;score; +10>
+   exec &lt;score>
+end define
+
+</PRE>
+I'd suggest changing the <CODE>define text &lt;win></CODE> here too, to something like:-<PRE>
+define text &lt;win>
+Chloe has finally said Yes, so you WIN!
+end define
+</PRE>
+That almost concludes our tutorial game, so save it and run it. Then play with the code and improve it (Lord knows it can stand a LOT of improvement!). During this tutorial I have tried to use as many of Quest's facilties as I can in such a short piece. That means that I haven't always followed the easiest route to a solution, but used the one that illustrates a particular feature.<P>
+I haven't covered every possible tag in Quest, but if you master the ones included you should have a good enough insight into the official Quest reference documents to be able to 
+pick up the rest for yourself. I've not touched on the more 'heavy duty programming' facilities Quest ASL offers, very few games need these, but it's nice to know that if the need should arise, Quest can almost certainly cope! Making use of them is advanced stuff though.<P>
+Before closing this tutorial, we'll take a look at making use of the user command facility to add a rather more powerful general purpose command, and wind up with a discussion of a feature that definitely belongs in the 'advanced' coding manual, but can still be made use of almost from day one, the <I>library</I> facility. 
+<P>
+<CENTER>
+<A HREF="qtpg6-2.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+<A HREF="qtpg6-4.htm">
+   <IMG src=next.gif alt="Next Page" hspace=15 vspace=15 valign=top>
+</A>
+</CENTER>
+</BODY>
+</HTML>

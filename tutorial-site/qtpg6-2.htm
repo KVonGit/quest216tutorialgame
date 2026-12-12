@@ -1,0 +1,124 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>6.2: Matters of Procedure</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<BODY>
+<H2>
+6.2: Matters of Procedure
+</H2>
+<HR>
+One type of code block we've not previously covered is the 'define procedure' block. These are used to break code down and allow a modular approach to coding, they can also allow us to avoid repeating great big chunks of ASL. An example, the quite extensive code we have for Chloe does tend to make reading the Ticket Office code block difficult - it's enormous!. We could rewrite all the things relating to Chloe <I>procedurally</I> and it would look like this:-<PRE>
+define room &lt;Ticket Office>
+   look &lt;This room has very high vaulted ceilings and, in its heyday, was __
+   illumimated by four magnificent pendant lanterns.>
+   prefix &lt;the>
+   north &lt;storeroom>
+   out &lt;platform>
+   use &lt;wire cutters> do &lt:use_wire_cutters>
+   script {
+   msg &lt;Once a grand place, it's now very badly neglected and __
+   a rather sad sight, |xn>    	
+      if not got &lt;lantern> then {
+      msg &lt;only one lantern remains in place |xn>        
+      }
+      else {
+      msg &lt;all the lanterns are missing |xn>
+      }
+   msg &lt;and every single window in the room has been broken.>
+   }
+
+   define object &lt;lantern>
+      look &lt;it's a beautiful example of a 19th Century __
+      railway lantern, worth a small fortune to a collector.>
+      prefix &lt;an oil>
+      take msg &lt;You can't do that, the lantern is securely fastened __
+      to its suspension bracket with strong wires.>
+      use &lt;wire cutters> do &lt:use_wire_cutters>
+   end define
+
+   define character &lt;chloe>
+      look do &lt;look_at_chloe>     
+      gender &lt;she>
+      speak do &lt;speak_to_chloe>
+      give &lt;bouquet> do &lt;give_chloe_bouquet>   
+   end define
+
+end define    
+
+'*** The Ticket Office code finishes here!! ***
+
+define procedure &lt;use_wire_cutters>
+   if not got &lt;lantern> then {
+   msg &lt;The sharp cutters make short work of the securing __
+   wires, and the valuable lantern drops into your hands.>
+   give &lt;lantern>
+   hideobject &lt;lantern>
+   set &lt;score; +10>
+   set &lt;moves; +1>
+   exec &lt;score>
+   }
+   else {
+   msg &lt;You've already done that.>
+   }
+end define
+
+define procedure &lt;speak_to_chloe>
+   set &lt;huff-factor;=5>
+         if got &lt;bouquet> then {
+            if here &lt;vending machine> then {
+            say &lt;|crFor goodness sake hurry up, it's freezing __
+            out here.|cb>
+            }
+            else {
+            say &lt;|crI seem to spend hours waiting about for you.|cb>
+            }
+         }             
+         else {
+            if here &lt;vending machine> then {
+            say &lt;|crCan we go back inside soon please? I'm getting __
+            very cold.|cb>
+            }
+            else {
+            say &lt;|crTell me honestly, does my bum look big __
+            in this?|cb> 
+            }
+         }
+end define
+
+define procedure &lt;look_at_chloe>
+      msg &lt;It's Chloe, your |ivery|xi pretty girlfriend|xn>
+      if not got &lt;bouquet> then {
+      msg &lt;, carrying the beautiful bouquet you gave her|xn>
+      }
+      msg &lt;.|n( Who's a lucky boy then? )>
+      show &lt;chloe.jpg>
+end define
+
+define procedure &lt;give_chloe_bouquet>
+      set &lt;huff-factor;=5>
+      say &lt;|crFlowers for me? How sweet! Thank you.|cb>
+      lose &lt;bouquet>
+      set &lt;score; +3>
+      set &lt;moves; +1>
+      exec &lt;score>
+end define
+</PRE><P>
+While Chloe is still defined in the Ticket Office, all of the processing has been bundled into separate <I>procedures</I> each one dealing with a specific activity, this makes the Ticket Office code much easier to read, and indeed because each procedure or 'module' deals with a specific task, they are easier to read too. These procedures are 'called' with the keyword <B>do</B>, as is probably obvious from the above code. <P>
+As a further example of how useful this concept is, I put the code for 'use wire cutters' into a procedure, now we only need to write it once, and we can call it from either the room code - or from within the lantern object. - and again it tidies up the Ticket Office and Lantern code blocks.<P>
+Breaking the code into logical 'modules' with procedures is generally regarded as good coding practice, but it's initially harder to grasp, isn't essential and makes no difference to the final game - which I hope explains why it's not turned up before.<P>
+There's one more type of block we've not met yet, the <CODE>define selection</CODE> block. 
+These are simple to implement and are next up...
+<P>
+<CENTER>
+<A HREF="qtpg6-1.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+<A HREF="qtpg6-3.htm">
+   <IMG src=next.gif alt="Next Page" hspace=15 vspace=15 valign=top>
+</A>
+</CENTER>
+</BODY>
+</HTML>

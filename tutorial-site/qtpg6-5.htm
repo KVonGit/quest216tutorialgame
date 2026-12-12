@@ -1,0 +1,33 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>6.5: Using Libraries</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<BODY>
+<H2>
+6.5: Using Libraries.
+</H2>
+<HR>
+</CENTER>
+Unless you have a <I>really</I> old version of Quest - in which case stop reading and go download 2.16, (the latest at time of writing) immediately -  you will have received with the distribution a file called 'standard.lib', its reference document and a  couple of example ASL files. This is an example of a <I>library</I> file.<P>
+The library facility allows us to write code we might need more that once in separate <I>library</I> files, and (providing it is done properly), simply tell Quest we wish to Include the contents of that file into our game. This is a big time saver and of course means that if someone else writes some code that would be useful to us and releases it in library form, we can simply 'include' that library and get the benefit of their code - hopefully with just a few lines of configuration required.<P>
+The real beauty of this is that if the third party library is documented properly, the author doesn't have to understand how the code works, just include it and take advantage of what it offers.<P>
+The supplied library is called 'standard.lib' because it contains all the functionality that I expect to require 'as standard' in any game I produce, (it includes a rather more developed version of that 'drop' code we looked at in section 6.4 for instance). I suggest you read the documentation that comes with the library to see exactly what functions it adds and how to use it. A word of warning, when I wrote 'standard.lib' and its documentation it was not intended to be part of any form of tutorial, it was intended to 'extend' the functionality of Quest a little and it does assume a degree of coding knowledge.<P>At the time of writing there are just four released 'libraries' of ASL code, all produced by yours truly, I feel sure that situation will improve!<P>
+It might not be obvious, but it's perfectly possible to include multiple libraries, I prefer to do this, with separate libraries for my rooms, procedures etc.. just extending the modular coding principle that bit farther. I find this makes my coding job easier.<P>
+You might like to open standard.lib in your text editor to look at the code, but please heed the warning and don't change it in any way! There are 500 lines plus of code in there, and some of it is pretty heavy going.. but you can use the functions it provides without ever needing to see this code at all. Although there are no rules about this, I feel that the approach of coding so that the actual library never needs to be amended by the user is the best way, it's certainly not the easiest for the library author, but it does make for ease of use by the game author.<P><HR><h2>A final word on style</H2>
+Throughout this tutorial, and in my library code, you will notice that I use indentation to serve as a visual clue as to the 'structure' of the code. This is not actually required, you can start every line tight to the left margin if you must, but I do recommend you follow my example, it's very easy to lose track of the curly brackets and leave one out somewhere.. you will know when this happens because the Quest engine will crash with an 'overflow' error when you try to run your code.<P>
+What I haven't done in the most of the tutorial code - or in my library code is make use of comments. This is Very Bad Practice! In mitigation I'll claim that I've left them out of the tutorial because (obviously) they would simply duplicate this narrative, and I've left them out of the <I>released</I> version of standard.lib to reduce its size. My copy of standard.lib is some 50% bigger than the released version - all comments!<P>
+The rule is, unless it's blindingly obvious.. add a comment to explain what the code does. Some people like to almost add a comment per line, between each line of code, I personally prefer to add my comments about the whole routine's purpose immediately before the start of the code.<P><HR> 
+This concludes my Introduction to Quest ASL. I hope that it proves useful and encourages 
+more people to start writing using this excellent I-F Engine. If you have any constructive comments on this tutorial please write to me,<A HREF="mailto: agbampton@aol.com"> agbampton@aol.com</A> and let me know.<P>
+If there is sufficient interest and need, a second tutorial that takes up where this one ends might be forthcoming in due course.
+<P>
+<CENTER>
+<A HREF="qtpg6-4.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+</CENTER>
+</BODY>
+</HTML>

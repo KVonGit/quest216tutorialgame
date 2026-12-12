@@ -1,0 +1,66 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>4.1: If, Then & Else</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<BODY>
+<H2>
+4.1: If - Then - Else, the Conditional Test
+</H2>
+<HR>
+The conditional test is <B><U>the</U></B> key feature of ASL. It is this that gives us the power to provide alternative outcomes according to the situation within the game. The basic concept is to perform a test of some kind, one that can be either answered yes or no (or true and false in computer speak), and then provide alternative actions according to the result.<P>
+In our game we want to provide an alternative speech for Chloe, according to whether she has been given the bouquet. So our test might be written in English as the question "does Chloe have the bouquet?" Which requires a yes or no answer. In Quest (like most other programming languages) we have to re-arrange this to a form that resembles more of a statement that can be either <I>true</I> or <I>false</I>.<P>
+So we might think our testable statement could be:<p>
+<PRE>Chloe has got the bouquet</PRE><p>
+That statement is either true or false (obviously) but unfortunately there's a problem. There is no provision to test if a NPC has got anything within Quest by default. Quest keeps no record of what an NPC has been given, and so cannot evaluate the statement. Later we'll cover how we <B>can</B> code something to keep track of things like this happening within a game, but for now we'll find a way to make our test with standard ASL features.<P>
+What we need to do here is to apply a little lateral thought. The bouquet starts out being held by the player, currently the <B>only</B> way the player can dispose of the bouquet is if he gives it to Chloe, therefore if the player doesn't have the bouquet, it must have been already been given to Chloe! That means we can use the following statement as a test condition, ('got' only ever refers to the player character, so needs no qualification)<P>
+<PRE>got &ltbouquet&gt</PRE><P>
+Notice we have to put the object of the test between 'pointy brackets' &lt<I> object </I> &gt, the reason for this will become clear later, but for now just accept it as necessary syntax.<P> Now we can write the conditional statement to test, and present output according to the result like so; <P>
+<PRE>
+define character &ltchloe>
+
+   look {
+   msg &ltIt's Chloe, your |ivery|xi pretty girlfriend. __ 
+   |n( Who's a lucky boy then? )>
+   show &ltchloe.jpg>
+   }
+
+'- - Code modified starts here - -
+   speak {
+      if got &ltbouquet&gt then {
+      say &lt|crI seem to spend hours waiting about for you.|cb>
+      }
+      else {
+      say &lt|crTell me honestly, does my bum __
+      look big in this skirt?|cb>
+      }
+   }
+'- - Code modified ends here - - 
+
+'- - Some code omitted here for brevity!
+
+end define
+</PRE><P>
+Now <B>if</B> the player still has the bouquet (i.e. the 'got bouquet' test returns "true") <B>then</B> the code generates the impatient response, <B>else</B> it generates a vaguely conversational reply.<P>
+Note that because I've split the code over several lines, I've had to use the braces { } to 
+delimit the "then" and "else" parts. I find this a neater approach, particularly when there is a 
+lot of code to follow, but Quest will happily work with code that doesn't use braces - providing it's not ambiguous. e.g.<P>
+<PRE>
+   if got &ltbouquet&gt then say &ltYou're late.&gt
+   else say &ltNice to see you!&gt
+</PRE><P>
+will work just fine. However, if you need more than one action to be performed you MUST use the braces as I have done here and in the earlier coding example of giving the bouquet to Chloe. I tend to code everything in the 'braces' style, I find it both easier to read and maintain, but you may prefer to use the shorter form where it's possible to do so.<P>
+This example code has demonstrated the use of conditional test in it's normal form, to provide alternative results according to the result of the test. This is (arguably) the way in which we will use it most in creating a game, but not the only way possible . We will now look at how we can use a simplified version of the conditional test to produce a different effect.    
+<P>
+<CENTER>
+<A HREF="qtpg4-0.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+<A HREF="qtpg4-2.htm">
+   <IMG src=next.gif alt="Next Page" hspace=15 vspace=15 valign=top>
+</A>
+</CENTER>
+</BODY>
+</HTML>

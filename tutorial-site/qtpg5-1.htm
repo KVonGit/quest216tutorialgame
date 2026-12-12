@@ -1,0 +1,61 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<Title>5.1: Adding Synonyms</Title>
+   <LINK rel="stylesheet" type="text/css" href="qtstyles.css">
+</HEAD>
+<BODY>
+<H2>
+5.1: Adding Synonyms
+</H2>
+<HR>
+<P>
+<CENTER>
+<FONT size=4 color=red style=italic>
+"A horse, a stallion, my kingdom for a trusty steed."<P>
+</FONT>
+</CENTER>
+Apologies to literature lovers for that cringe inducing mutilation of the famous quote, but it was committed with the best intentions. We might well recognise 'horse', 'stallion' and 'trusty steed' as being alternative names for the same type of quadruped, but to a dumb machine these names are simply patterns of characters that are different and have no connection whatsoever.<P>
+This causes us a problem, because human nature being what it is, players will use their own words and ways to phrase commands they type into Quest. On the positive side, the problem is much less of an issue with Quest than it is with most other I-F systems, simply because the interface allows the player to do so much without typing at all. You might well have noticed that in our tutorial game so far, where you <B>had</B> to type (e.g. to give the bouquet to Chloe), only the exact command of 'give bouquet to Chloe' actually worked, other seeming perfectly sensible versions ('give the bouquet to Chloe', 'Give the flowers to Chloe') just generate an error.<P>
+What we need to do is have Quest recognise that, (for example) 'flowers' is another word (i.e a <I>synonym</I>) for 'bouquet', and then substitute the latter word for the former before trying to process the command. We know all Quest code is defined in 'blocks', we need to define some synonyms, so it ought to seem fairly logical that what we need here is a 'define synonyms' block. This new code block can be slipped in to the code anywhere after the 'define game' block, though I tend to put it immediately following the game block for a reason that seemed logical once but I have since forgotten why. When looking as this code it's important to understand that Quest processes its synonym block in sequence, passing the results down the chain so that the effect of any changes made by each synonym is cumulative.<P>
+This is how a synonym block is coded;<P><PRE>
+define synonyms
+   the = 	
+   bouquet of flowers;flowers = bouquet
+end define
+</PRE><P>
+The syntax here is that all the phrases or words separated by semi colons that appear on the left of the equals sign are converted to the word(s) on the right.<P>
+It's impossible to actually illustrate this next point, but it's a vital one. The first synonym seems to set 'the' as being equal to nothing! There is in fact a 'space' typed to the right of the equals sign but of course it doesn't actually show. This means all occurrences of 'the' in a player's input will be replaced with a space and the thus modified input passed on. That might seem an extremely odd thing to do, but it makes a lot of sense really as I will now try to explain.<P>
+<I>'The'</I> is what I term a <I>noise</I> word when encountered in player input. A command makes sense with or without it being present, for example <I>give the bouquet to Chloe</I> and <I>give bouquet to Chloe</I> clearly mean the same. Taking advantage of the fact that Quest ignores multiple spaces between words when processing input, my first synonym effectively means 'the' is neatly filtered out.  I actually refer to this piece of code as my <I>noise filter</I>.
+As to why this is advantageous, imagine for a moment I had <B>not </B> filtered out 'the' in that way. Look at the second synonym, I would have needed to code this as;<P><PRE>
+   the bouquet of flowers;bouquet of flowers; the flowers; __
+   flowers; the bouquet = bouquet
+</PRE><P>
+to cater for the obvious possibilites. That's five, longer synonyms, whereas I only needed two in my 'filtered' code to achieve precisely the same result. Think about this for a moment, almost every synonym  we define would need to be duplicated (with and without the leading 'the')..  it's much easier to do it my way - it will cut the number of synonyms we need by half or more.<P>
+For those who haven't quite grasped how this synonym thing works, and why we need it, here's a blow by blow walk through, from the very top, using our 'give bouquet to Chloe' example once again.<P>
+We first coded a <CODE>give &lt;bouquet> { do some stuff }</CODE> tag in the block defining Chloe, saying at the time that by coding this inside the <CODE>define Chloe</CODE> block, the tag was implicity referring <I>to Chloe</I>, i.e. was setting up a response to a player command of 'give bouquet <I>to Chloe</I>'.<P>
+Then we looked at how and why only that <B>exact</B> command (<I>give bouquet to Chloe</I>) would work, basically this is because computers are dumb and dont know that 'flowers' and 'bouquet' (or even 'the bouquet' and 'bouquet') mean the same thing - unless we tell them so by defining these words as 'synonyms'. Finally we looked at how to define a synonym block.<P>
+The essential purpose of the synonym block is to convert what the player actually typed as input into a command that we have coded a response for.. here is an example:-<P>
+The player types in <FONT color=blue><I>give the bouquet of flowers to Chloe</I>
+<P><FONT color=black>
+Quest applies the first synonym, this replaces all occurrences of 'the' with a space, so the command passed on is now,<BR> 
+<FONT color=blue><I>give bouquet of flowers to Chloe</I><P><FONT color = black>
+The next line compares each of its synonyms in turn (reading from the left) to the command. It matches the phrase 'bouquet of flowers' and so replaces that with 'bouquet' - passing on a command which now reads: <BR> 
+<FONT color=blue><I>give bouquet to Chloe</I><P><FONT color = black>
+As there are no more synonyms to evaluate, Quest then tries to apply the final version of the command - lo and behold, it matches our <CODE>give &lt;bouquet></CODE> tag perfectly now and so that code runs.<P>
+So there we have it, how to use synonyms to 'rework' the player's input into the format we need, so all we need to do now is add a few well chosen synonyms right?.<P>
+<B>WRONG!</B> in a real game we need to add lots and lots of them - wherever we code an object or Character we put in as many synonyms for it as we can possibly think of. This will make a huge difference to how 'player friendly' our game is.  
+<P>
+Coming next, yet another example involving the bouquet object. This time we will set up a scoring system and award the player a few points if he gives the bouquet to Chloe. It will only be a very few points though, I don't think that the player working out that the flowers are intended for his girlfriend merits a generous award.<P>
+Come to think of it... maybe we should code it that he loses <B>loads</B> of points if he's so insensitive that he doesn't hand over the flowers....     (just kidding!)
+<CENTER>
+<A HREF="qtpg5-0.htm">
+   <IMG src=previous.gif alt="Previous Page" hspace=15 vspace=15 valign=top>
+</A>
+<A HREF="qtpg5-2.htm">
+   <IMG src=next.gif alt="Next Page" hspace=15 vspace=15 valign=top>
+</A>
+</CENTER>
+</BODY>
+</HTML>
