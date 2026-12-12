@@ -1,5 +1,8 @@
 # Quest 2.16 Tutorial Game
 
+<img width="668" height="623" alt="image" src="https://github.com/user-attachments/assets/1b8c310c-bc5b-4fa8-b828-6afd5e82b044" />
+
+---
 A tutorial was included with Quest 2.19, which can be downloaded from the textadventures archive:
 https://media.textadventures.co.uk/downloads/archive/q219full.zip
 
