@@ -13,3 +13,6 @@ https://kvongit.github.io/quest216tutorialgame/cas/index.html
 
 Download that same game file to play on any version of Quest, from Quest 2.19 to Quest Viva:
 https://kvongit.github.io/quest216tutorialgame/cas/MYGAME.wav.jpeg.qc4_1.cas
+
+Play the Quest Viva version of tutorial game I created by following along:
+https://kvongit.github.io/quest216tutorialgame/Quest%202.16%20Tutorial%20Viva.html
